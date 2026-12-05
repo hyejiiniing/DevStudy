@@ -132,5 +132,109 @@ public class MemberServiceImpl implements MemberService {
 
         return member;
     }
+    
+    
+    @Override
+    @Transactional(
+            rollbackFor = Exception.class,
+            isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    public MemberVO signinKakao(
+            Long kakaoId,
+            String nickname) throws Exception {
+
+        if (kakaoId == null || kakaoId <= 0) {
+            throw new IllegalArgumentException(
+                    "올바르지 않은 카카오 회원번호입니다.");
+        }
+
+        if (nickname == null || nickname.isBlank()) {
+            throw new IllegalArgumentException(
+                    "카카오 닉네임이 없습니다.");
+        }
+
+        String baseNickname = nickname.strip();
+
+        MemberVO condition = new MemberVO();
+        condition.setKakaoId(kakaoId);
+
+        for (int attempt = 0; attempt < 3; attempt++) {
+            MemberVO member =
+                    memberMapper.selectMemberByKakaoId(condition);
+
+            if (member != null
+                    && !"ACTIVE".equals(member.getStatus())) {
+                throw new IllegalArgumentException(
+                        "이용할 수 없는 계정입니다.");
+            }
+
+            // 첫 시도는 카카오 닉네임 그대로 사용
+            // 중복이면 랜덤 문자를 붙임
+            String suffix = attempt == 0
+                    ? ""
+                    : "_" + UUID.randomUUID()
+                            .toString()
+                            .replace("-", "")
+                            .substring(0, 8);
+
+            String savedNickname =
+                    limitNickname(baseNickname, 30 - suffix.length())
+                    + suffix;
+
+            try {
+                if (member == null) {
+                    MemberVO newMember = new MemberVO();
+                    newMember.setKakaoId(kakaoId);
+                    newMember.setNickname(savedNickname);
+
+                    if (memberMapper.insertKakaoMember(newMember) != 1) {
+                        throw new IllegalStateException(
+                                "카카오 회원 등록에 실패했습니다.");
+                    }
+
+                } else if (!savedNickname.equals(member.getNickname())) {
+                    member.setNickname(savedNickname);
+
+                    if (memberMapper.updateKakaoNickname(member) != 1) {
+                        throw new IllegalStateException(
+                                "닉네임 변경에 실패했습니다.");
+                    }
+                }
+
+                MemberVO result =
+                        memberMapper.selectMemberByKakaoId(condition);
+
+                if (result == null
+                        || !"ACTIVE".equals(result.getStatus())) {
+                    throw new IllegalArgumentException(
+                            "이용할 수 없는 계정입니다.");
+                }
+
+                result.setPassword(null);
+                return result;
+
+            } catch (DuplicateKeyException e) {
+                if (attempt == 2) {
+                    throw new IllegalStateException(
+                            "닉네임 저장에 실패했습니다. 다시 시도해주세요.",
+                            e);
+                }
+            }
+        }
+
+        throw new IllegalStateException(
+                "카카오 로그인 처리에 실패했습니다.");
+    }
+
+    // 이모지도 고려해서 최대 글자 수 제한
+    private String limitNickname(String value, int maxLength) {
+        int length = value.codePointCount(0, value.length());
+
+        if (length <= maxLength) {
+            return value;
+        }
+
+        int endIndex = value.offsetByCodePoints(0, maxLength);
+        return value.substring(0, endIndex);
+    }
 
 }

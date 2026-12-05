@@ -12,7 +12,16 @@ public class MemberVO {
     private String status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Long kakaoId;
 
+    public Long getKakaoId() {
+        return kakaoId;
+    }
+
+    public void setKakaoId(Long kakaoId) {
+        this.kakaoId = kakaoId;
+    }
+ 
     public Long getMemberIdx() {
         return memberIdx;
     }

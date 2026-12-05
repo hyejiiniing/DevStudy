@@ -212,6 +212,28 @@
             .signin-card {
                 padding: 32px 24px;
             }
+        .kakao-login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 16px;
+    border-radius: 9px;
+    background: #fee500;
+    text-decoration: none;
+}
+
+.kakao-login-button img {
+    display: block;
+    width: 112px;
+    height: 46px;
+}
+
+.kakao-login-button:focus-visible {
+    outline: 2px solid #191919;
+    outline-offset: 4px;
+}
         }
     </style>
 </head>
@@ -270,6 +292,12 @@
                     <span aria-hidden="true">→</span>
                 </button>
             </form>
+            
+            <a class="kakao-login-button"
+			   href="${pageContext.request.contextPath}/member/kakao/login">
+			    <img src="${pageContext.request.contextPath}/resources/images/kakao-login.png"
+			         alt="카카오 로그인">
+			</a>
 
             <p class="signup-link">
                 아직 계정이 없나요?
@@ -283,3 +311,5 @@
     <footer>DEVSTUDY · BUILT TO LEARN TOGETHER</footer>
 </body>
 </html>
+<style>
+</style>

@@ -436,6 +436,11 @@ const developer = {
                     첫 스터디, 첫 질문, 첫 번째 성장.
                 </p>
             </form>
+            <a class="kakao-login-button"
+			   href="${pageContext.request.contextPath}/member/kakao/login">
+			    <img src="${pageContext.request.contextPath}/resources/images/kakao-login.png"
+			         alt="카카오 로그인">
+			</a>
         </section>
     </main>
 

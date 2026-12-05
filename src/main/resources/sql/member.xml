@@ -41,5 +41,53 @@
 	    FROM members
 	    WHERE email = #{email}
 	</select>
+	
+	<!-- 카카오 회원 조회 -->
+	<select id="selectMemberByKakaoId"
+	        parameterType="com.devstudy.vo.MemberVO"
+	        resultType="com.devstudy.vo.MemberVO">
+	    SELECT memberIdx,
+	           kakaoId,
+	           email,
+	           nickname,
+	           role,
+	           status,
+	           createdAt,
+	           updatedAt
+	    FROM members
+	    WHERE kakaoId = #{kakaoId}
+	</select>
+	
+	<!-- 카카오 회원 등록 -->
+	<insert id="insertKakaoMember"
+	        parameterType="com.devstudy.vo.MemberVO"
+	        useGeneratedKeys="true"
+	        keyProperty="memberIdx">
+	    INSERT INTO members (
+	        kakaoId,
+	        email,
+	        password,
+	        nickname,
+	        role,
+	        status
+	    )
+	    VALUES (
+	        #{kakaoId},
+	        NULL,
+	        NULL,
+	        #{nickname},
+	        'USER',
+	        'ACTIVE'
+	    )
+	</insert>
+	
+	<update id="updateKakaoNickname"
+        parameterType="com.devstudy.vo.MemberVO">
+	    UPDATE members
+	    SET nickname = #{nickname}
+	    WHERE memberIdx = #{memberIdx}
+	      AND kakaoId = #{kakaoId}
+	      AND status = 'ACTIVE'
+	</update>
 
 </mapper>
