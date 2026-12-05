@@ -199,42 +199,92 @@
             letter-spacing: 1px;
         }
 
-        @media (max-width: 480px) {
-            .header {
-                height: 68px;
-                padding: 0 24px;
-            }
+       /* 로그인 버튼 공통 크기 */
+.signin-card .submit-button,
+.signin-card .kakao-login-button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 50px;
+    min-height: 50px;
+    border-radius: 9px;
+    box-sizing: border-box;
+}
 
-            main {
-                padding: 36px 20px;
-            }
+/* 일반 로그인: 가운데 정렬 */
+.signin-card .submit-button {
+    position: relative;
+    justify-content: center;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 600;
+}
 
-            .signin-card {
-                padding: 32px 24px;
-            }
-        .kakao-login-button {
+/* 화살표는 오른쪽에 유지 */
+.signin-card .submit-button > span[aria-hidden="true"] {
+    position: absolute;
+    right: 18px;
+}
+
+/* 카카오 이미지: 비율을 유지하며 확대 */
+.signin-card .kakao-login-button img {
+    display: block;
+    width: auto;
+    height: 50px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* 두 버튼의 크기와 정렬 통일 */
+.signin-card .submit-button,
+.signin-card .kakao-login-button {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+
     width: 100%;
+    height: 50px;
     min-height: 50px;
-    margin-top: 16px;
+    padding: 0 18px;
+    box-sizing: border-box;
+
+    border: 0;
     border-radius: 9px;
-    background: #fee500;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
     text-decoration: none;
 }
 
-.kakao-login-button img {
-    display: block;
-    width: 112px;
-    height: 46px;
+/* 일반 로그인 */
+.signin-card .submit-button {
+    background: #171717;
+    color: #fff;
 }
 
-.kakao-login-button:focus-visible {
-    outline: 2px solid #191919;
-    outline-offset: 4px;
+/* 로그인 화살표 */
+.signin-card .submit-button > span[aria-hidden="true"] {
+    position: absolute;
+    right: 18px;
 }
-        }
+
+/* 카카오 로그인 */
+.signin-card .kakao-login-button {
+    margin-top: 12px;
+    background: #fee500;
+    overflow: hidden;
+}
+
+/* 이미지 비율 유지 */
+.signin-card .kakao-login-button img {
+    display: block;
+    width: auto;
+    height: 46px;
+    max-width: 100%;
+    object-fit: contain;
+}
     </style>
 </head>
 
