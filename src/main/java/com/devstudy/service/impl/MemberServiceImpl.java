@@ -14,6 +14,7 @@ import com.devstudy.mapper.MemberMapper;
 import com.devstudy.service.MemberService;
 import com.devstudy.vo.MemberVO;
 
+
 @Service
 public class MemberServiceImpl implements MemberService {
 
@@ -235,6 +236,172 @@ public class MemberServiceImpl implements MemberService {
 
         int endIndex = value.offsetByCodePoints(0, maxLength);
         return value.substring(0, endIndex);
+    }
+    
+    @Override
+    @Transactional(
+            rollbackFor = Exception.class,
+            isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    public MemberVO signinNaver(
+            String naverId,
+            String name,
+            String email) throws Exception {
+
+        if (naverId == null
+                || naverId.isBlank()
+                || naverId.length() > 64) {
+            throw new IllegalArgumentException(
+                    "올바르지 않은 네이버 회원 식별자입니다.");
+        }
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                    "네이버에서 이름을 받지 못했습니다.");
+        }
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(
+                    "네이버에서 이메일을 받지 못했습니다.");
+        }
+
+        String baseNickname = name.strip();
+        String normalizedEmail =
+                email.strip().toLowerCase(java.util.Locale.ROOT);
+
+        if (normalizedEmail.length() > 254
+                || !normalizedEmail.matches(
+                        "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new IllegalArgumentException(
+                    "올바르지 않은 이메일입니다.");
+        }
+
+        MemberVO condition = new MemberVO();
+        condition.setNaverId(naverId);
+
+        for (int attempt = 0; attempt < 4; attempt++) {
+
+            MemberVO member =
+                    memberMapper.selectMemberByNaverId(condition);
+
+            if (member != null
+                    && !"ACTIVE".equals(member.getStatus())) {
+                throw new IllegalArgumentException(
+                        "이용할 수 없는 계정입니다.");
+            }
+
+            // 같은 이메일을 다른 회원이 사용 중인지 확인
+            MemberVO emailCondition = new MemberVO();
+            emailCondition.setEmail(normalizedEmail);
+
+            MemberVO emailOwner =
+                    memberMapper.selectMemberByEmail(emailCondition);
+
+            if (emailOwner != null
+                    && (member == null
+                        || !java.util.Objects.equals(
+                                emailOwner.getMemberIdx(),
+                                member.getMemberIdx()))) {
+                throw new IllegalArgumentException(
+                        "이미 다른 계정에서 사용하는 이메일입니다. "
+                        + "기존 가입 방식으로 로그인해주세요.");
+            }
+
+            // 이름이 닉네임으로 사용 중이면 랜덤 문자 추가
+            String suffix = attempt == 0
+                    ? ""
+                    : "_" + UUID.randomUUID()
+                            .toString()
+                            .replace("-", "")
+                            .substring(0, 8);
+
+            int maxLength = 30 - suffix.length();
+
+            int length = baseNickname.codePointCount(
+                    0, baseNickname.length());
+
+            String shortenedName = length <= maxLength
+                    ? baseNickname
+                    : baseNickname.substring(
+                            0,
+                            baseNickname.offsetByCodePoints(0, maxLength));
+
+            String savedNickname = shortenedName + suffix;
+
+            try {
+                if (member == null) {
+                    MemberVO newMember = new MemberVO();
+                    newMember.setNaverId(naverId);
+                    newMember.setNickname(savedNickname);
+                    newMember.setEmail(normalizedEmail);
+
+                    if (memberMapper.insertNaverMember(newMember) != 1) {
+                        throw new IllegalStateException(
+                                "네이버 회원 등록에 실패했습니다.");
+                    }
+
+                } else {
+                    boolean changed =
+                            !savedNickname.equals(member.getNickname())
+                            || !normalizedEmail.equals(member.getEmail());
+
+                    if (changed) {
+                        member.setNickname(savedNickname);
+                        member.setEmail(normalizedEmail);
+
+                        if (memberMapper.updateNaverMemberProfile(member) != 1) {
+                            throw new IllegalStateException(
+                                    "네이버 회원정보 변경에 실패했습니다.");
+                        }
+                    }
+                }
+
+            } catch (DuplicateKeyException e) {
+                // 동시 요청으로 이메일이 먼저 등록된 경우도 확인
+                MemberVO current =
+                        memberMapper.selectMemberByNaverId(condition);
+
+                MemberVO owner =
+                        memberMapper.selectMemberByEmail(emailCondition);
+
+                if (owner != null
+                        && (current == null
+                            || !java.util.Objects.equals(
+                                    owner.getMemberIdx(),
+                                    current.getMemberIdx()))) {
+                    throw new IllegalArgumentException(
+                            "이미 다른 계정에서 사용하는 이메일입니다. "
+                            + "기존 가입 방식으로 로그인해주세요.",
+                            e);
+                }
+
+                if (attempt == 3) {
+                    throw new IllegalStateException(
+                            "회원정보 저장에 실패했습니다. 다시 시도해주세요.",
+                            e);
+                }
+
+                continue;
+            }
+
+            MemberVO saved =
+                    memberMapper.selectMemberByNaverId(condition);
+
+            if (saved == null) {
+                throw new IllegalStateException(
+                        "회원 정보를 확인하지 못했습니다.");
+            }
+
+            if (!"ACTIVE".equals(saved.getStatus())) {
+                throw new IllegalArgumentException(
+                        "이용할 수 없는 계정입니다.");
+            }
+
+            saved.setPassword(null);
+            return saved;
+        }
+
+        throw new IllegalStateException(
+                "네이버 로그인 처리에 실패했습니다.");
     }
 
 }

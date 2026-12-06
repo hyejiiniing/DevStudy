@@ -13,7 +13,16 @@ public class MemberVO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private Long kakaoId;
+    private String naverId;
 
+    public String getNaverId() {
+        return naverId;
+    }
+
+    public void setNaverId(String naverId) {
+        this.naverId = naverId;
+    }
+    
     public Long getKakaoId() {
         return kakaoId;
     }

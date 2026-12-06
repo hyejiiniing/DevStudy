@@ -280,85 +280,128 @@ footer {
 	letter-spacing: 1px;
 }
 
-/* 회원가입·카카오 버튼 공통 */
-.signup-card .submit-button, .signup-card .kakao-login-button {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	height: 50px;
-	min-height: 50px;
-	padding: 0 18px;
-	box-sizing: border-box;
-	border: 0;
-	border-radius: 9px;
-	font-family: inherit;
-	font-size: 14px;
-	font-weight: 600;
-	line-height: 1;
-	text-decoration: none;
-	cursor: pointer;
+/* 이미지 때문에 그리드와 카드가 늘어나지 않도록 */
+main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.intro,
+.signup-card {
+    min-width: 0;
+}
+
+/* 세 버튼 공통 */
+.signup-card .submit-button,
+.signup-card .kakao-login-button,
+.signup-card .naver-login-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 50px;
+    min-height: 50px;
+    padding: 0 18px;
+
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
 }
 
 /* 회원가입 버튼 */
 .signup-card .submit-button {
-	background: #171717;
-	color: #fff;
+    background: #171717;
+    color: #fff;
 }
 
 .signup-card .submit-button:hover {
-	background: #353535;
+    background: #353535;
 }
 
 /* 글자는 가운데, 화살표는 오른쪽 */
-.signup-card .submit-button>span[aria-hidden="true"] {
-	position: absolute;
-	right: 18px;
+.signup-card .submit-button > span[aria-hidden="true"] {
+    position: absolute;
+    right: 18px;
 }
 
-/* 카카오 버튼 */
+/* 소셜 로그인 버튼 */
+.signup-card .kakao-login-button,
+.signup-card .naver-login-button {
+    margin-top: 12px;
+    padding: 0;
+    overflow: hidden;
+}
+
 .signup-card .kakao-login-button {
-	margin-top: 12px;
-	background: #fee500;
-	overflow: hidden;
+    background: #fee500;
 }
 
+.signup-card .naver-login-button {
+    background: #03a94d;
+}
+
+/* 이미지 공통 */
+.signup-card .kakao-login-button img,
+.signup-card .naver-login-button img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    flex-shrink: 0;
+    transform: none;
+}
+
+/* 로그인 화면과 같은 이미지 크기 */
 .signup-card .kakao-login-button img {
-	display: block;
-	width: auto;
-	height: 46px;
-	max-width: 100%;
-	object-fit: contain;
+    height: 46px;
 }
 
-@media ( max-width : 800px) {
-	main {
-		max-width: 520px;
-		grid-template-columns: 1fr;
-		gap: 32px;
-		padding: 40px 20px;
-	}
-	.intro h1 {
-		font-size: 38px;
-		letter-spacing: -2px;
-	}
-	.intro-text {
-		margin: 18px 0 0;
-	}
-	.code-card, .intro-note {
-		display: none;
-	}
-	.signup-card {
-		padding: 28px 24px;
-	}
-	.header {
-		height: 68px;
-		padding: 0 24px;
-	}
-	.eyebrow {
-		margin-bottom: 16px;
-	}
+.signup-card .naver-login-button img {
+    height: 45px;
+}
+
+/* 모바일 레이아웃 */
+@media (max-width: 800px) {
+    main {
+        max-width: 520px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding: 40px 20px;
+    }
+
+    .intro h1 {
+        font-size: 38px;
+        letter-spacing: -2px;
+    }
+
+    .intro-text {
+        margin: 18px 0 0;
+    }
+
+    .code-card,
+    .intro-note {
+        display: none;
+    }
+
+    .signup-card {
+        padding: 28px 24px;
+    }
+
+    .header {
+        height: 68px;
+        padding: 0 24px;
+    }
+
+    .eyebrow {
+        margin-bottom: 16px;
+    }
 }
 </style>
 </head>
@@ -456,6 +499,10 @@ const developer = {
 				href="${pageContext.request.contextPath}/member/kakao/login"> <img
 				src="${pageContext.request.contextPath}/resources/images/kakao-login.png"
 				alt="카카오 로그인">
+			</a> <a class="naver-login-button"
+				href="${pageContext.request.contextPath}/member/naver/login"><img
+				src="${pageContext.request.contextPath}/resources/images/naver-login.png"
+				alt="네이버 로그인">
 			</a>
 
 			<p class="form-note">첫 스터디, 첫 질문, 첫 번째 성장.</p>

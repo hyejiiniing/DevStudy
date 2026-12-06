@@ -197,87 +197,102 @@ footer {
 	letter-spacing: 1px;
 }
 
-/* 로그인 버튼 공통 크기 */
-.signin-card .submit-button, .signin-card .kakao-login-button {
-	display: flex;
-	align-items: center;
-	width: 100%;
-	height: 50px;
-	min-height: 50px;
-	border-radius: 9px;
-	box-sizing: border-box;
+/* 카드가 이미지 크기에 따라 늘어나지 않도록 */
+.signin-card {
+    min-width: 0;
 }
 
-/* 일반 로그인: 가운데 정렬 */
-.signin-card .submit-button {
-	position: relative;
-	justify-content: center;
-	padding: 0 18px;
-	font-size: 14px;
-	font-weight: 600;
-}
+/* 세 버튼 공통 */
+.signin-card .submit-button,
+.signin-card .kakao-login-button,
+.signin-card .naver-login-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-/* 화살표는 오른쪽에 유지 */
-.signin-card .submit-button>span[aria-hidden="true"] {
-	position: absolute;
-	right: 18px;
-}
+    width: 100%;
+    height: 50px;
+    min-height: 50px;
+    padding: 0 18px;
 
-/* 카카오 이미지: 비율을 유지하며 확대 */
-.signin-card .kakao-login-button img {
-	display: block;
-	width: auto;
-	height: 50px;
-	max-width: 100%;
-	object-fit: contain;
-}
-
-/* 두 버튼의 크기와 정렬 통일 */
-.signin-card .submit-button, .signin-card .kakao-login-button {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	height: 50px;
-	min-height: 50px;
-	padding: 0 18px;
-	box-sizing: border-box;
-	border: 0;
-	border-radius: 9px;
-	font-family: inherit;
-	font-size: 14px;
-	font-weight: 600;
-	line-height: 1;
-	text-decoration: none;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
 }
 
 /* 일반 로그인 */
 .signin-card .submit-button {
-	background: #171717;
-	color: #fff;
+    background: #171717;
+    color: #fff;
 }
 
-/* 로그인 화살표 */
-.signin-card .submit-button>span[aria-hidden="true"] {
-	position: absolute;
-	right: 18px;
+.signin-card .submit-button:hover {
+    background: #353535;
 }
 
-/* 카카오 로그인 */
+.signin-card .submit-button > span[aria-hidden="true"] {
+    position: absolute;
+    right: 18px;
+}
+
+/* 소셜 로그인 간격 */
+.signin-card .kakao-login-button,
+.signin-card .naver-login-button {
+    margin-top: 12px;
+    padding: 0;
+    overflow: hidden;
+}
+
 .signin-card .kakao-login-button {
-	margin-top: 12px;
-	background: #fee500;
-	overflow: hidden;
+    background: #fee500;
 }
 
-/* 이미지 비율 유지 */
+.signin-card .naver-login-button {
+    background: #03a94d;
+}
+
+/* 이미지 공통: 확대 효과 제거 */
+.signin-card .kakao-login-button img,
+.signin-card .naver-login-button img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    flex-shrink: 0;
+    transform: none;
+}
+
+/* 카카오 이미지 */
 .signin-card .kakao-login-button img {
-	display: block;
-	width: auto;
-	height: 46px;
-	max-width: 100%;
-	object-fit: contain;
+    height: 46px;
+}
+
+/* 네이버 이미지 */
+.signin-card .naver-login-button img {
+    height: 45px;
+}
+
+/* 모바일 */
+@media (max-width: 480px) {
+    .header {
+        height: 68px;
+        padding: 0 24px;
+    }
+
+    main {
+        padding: 36px 20px;
+    }
+
+    .signin-card {
+        padding: 32px 24px;
+    }
 }
 </style>
 </head>
@@ -329,6 +344,10 @@ footer {
 				href="${pageContext.request.contextPath}/member/kakao/login"> <img
 				src="${pageContext.request.contextPath}/resources/images/kakao-login.png"
 				alt="카카오 로그인">
+			</a> <a class="naver-login-button"
+				href="${pageContext.request.contextPath}/member/naver/login"><img
+				src="${pageContext.request.contextPath}/resources/images/naver-login.png"
+				alt="네이버 로그인">
 			</a>
 
 			<p class="signup-link">
@@ -341,5 +360,3 @@ footer {
 	<footer>DEVSTUDY · BUILT TO LEARN TOGETHER</footer>
 </body>
 </html>
-<style>
-</style>

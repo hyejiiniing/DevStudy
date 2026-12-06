@@ -5,89 +5,149 @@
 
 <mapper namespace="com.devstudy.mapper.MemberMapper">
 
-    <select id="memberCnt" resultType="int">
-        SELECT COUNT(*)
-        FROM members
-    </select>
-    
-     <insert id="insertMember" parameterType="com.devstudy.vo.MemberVO" useGeneratedKeys="true" keyProperty="memberIdx" keyColumn="member_id">
-        INSERT INTO members(email,password_hash,nickname) 
-        VALUES (#{email}, #{password}, #{nickname})
-    </insert>
-    
-    <resultMap id="memberResultMap"
-           type="com.devstudy.vo.MemberVO">
-	    <id column="memberIdx" property="memberIdx"/>
-	    <result column="email" property="email"/>
-	    <result column="password" property="password"/>
-	    <result column="nickname" property="nickname"/>
-	    <result column="role" property="role"/>
-	    <result column="status" property="status"/>
-	    <result column="createdAt" property="createdAt"/>
-	    <result column="updatedAt" property="updatedAt"/>
-	</resultMap>
-	
-	<select id="selectMemberByEmail"
-	        parameterType="com.devstudy.vo.MemberVO"
-	        resultMap="memberResultMap">
-	    SELECT memberIdx,
-	           email,
-	           password,
-	           nickname,
-	           role,
-	           status,
-	           createdAt,
-	           updatedAt
-	    FROM members
-	    WHERE email = #{email}
+	<select id="memberCnt" resultType="int">
+		SELECT COUNT(*)
+		FROM members
 	</select>
-	
+
+	<insert id="insertMember"
+		parameterType="com.devstudy.vo.MemberVO" useGeneratedKeys="true"
+		keyProperty="memberIdx" keyColumn="memberIdx">
+		INSERT INTO members (
+		email,
+		password,
+		nickname
+		)
+		VALUES (
+		#{email},
+		#{password},
+		#{nickname}
+		)
+	</insert>
+
+	<resultMap id="memberResultMap"
+		type="com.devstudy.vo.MemberVO">
+		<id column="memberIdx" property="memberIdx" />
+		<result column="email" property="email" />
+		<result column="password" property="password" />
+		<result column="nickname" property="nickname" />
+		<result column="role" property="role" />
+		<result column="status" property="status" />
+		<result column="createdAt" property="createdAt" />
+		<result column="updatedAt" property="updatedAt" />
+	</resultMap>
+
+	<select id="selectMemberByEmail"
+		parameterType="com.devstudy.vo.MemberVO" resultMap="memberResultMap">
+		SELECT memberIdx,
+		email,
+		password,
+		nickname,
+		role,
+		status,
+		createdAt,
+		updatedAt
+		FROM members
+		WHERE email = #{email}
+	</select>
+
 	<!-- 카카오 회원 조회 -->
 	<select id="selectMemberByKakaoId"
-	        parameterType="com.devstudy.vo.MemberVO"
-	        resultType="com.devstudy.vo.MemberVO">
-	    SELECT memberIdx,
-	           kakaoId,
-	           email,
-	           nickname,
-	           role,
-	           status,
-	           createdAt,
-	           updatedAt
-	    FROM members
-	    WHERE kakaoId = #{kakaoId}
+		parameterType="com.devstudy.vo.MemberVO"
+		resultType="com.devstudy.vo.MemberVO">
+		SELECT memberIdx,
+		kakaoId,
+		email,
+		nickname,
+		role,
+		status,
+		createdAt,
+		updatedAt
+		FROM members
+		WHERE kakaoId = #{kakaoId}
 	</select>
-	
+
 	<!-- 카카오 회원 등록 -->
 	<insert id="insertKakaoMember"
-	        parameterType="com.devstudy.vo.MemberVO"
-	        useGeneratedKeys="true"
-	        keyProperty="memberIdx">
-	    INSERT INTO members (
-	        kakaoId,
-	        email,
-	        password,
-	        nickname,
-	        role,
-	        status
-	    )
-	    VALUES (
-	        #{kakaoId},
-	        NULL,
-	        NULL,
-	        #{nickname},
-	        'USER',
-	        'ACTIVE'
-	    )
+		parameterType="com.devstudy.vo.MemberVO" useGeneratedKeys="true"
+		keyProperty="memberIdx">
+		INSERT INTO members (
+		kakaoId,
+		email,
+		password,
+		nickname,
+		role,
+		status
+		)
+		VALUES (
+		#{kakaoId},
+		NULL,
+		NULL,
+		#{nickname},
+		'USER',
+		'ACTIVE'
+		)
 	</insert>
-	
+
 	<update id="updateKakaoNickname"
-        parameterType="com.devstudy.vo.MemberVO">
-	    UPDATE members
-	    SET nickname = #{nickname}
-	    WHERE memberIdx = #{memberIdx}
-	      AND kakaoId = #{kakaoId}
-	      AND status = 'ACTIVE'
+		parameterType="com.devstudy.vo.MemberVO">
+		UPDATE members
+		SET nickname = #{nickname}
+		WHERE memberIdx
+		= #{memberIdx}
+		AND kakaoId = #{kakaoId}
+		AND status = 'ACTIVE'
+	</update>
+
+	<!-- 네이버 회원 조회 -->
+	<select id="selectMemberByNaverId"
+		parameterType="com.devstudy.vo.MemberVO"
+		resultType="com.devstudy.vo.MemberVO">
+		SELECT memberIdx,
+		naverId,
+		email,
+		nickname,
+		role,
+		status,
+		createdAt,
+		updatedAt
+		FROM members
+		WHERE naverId = #{naverId}
+	</select>
+
+	<!-- 네이버 회원 등록 -->
+	<insert id="insertNaverMember"
+		parameterType="com.devstudy.vo.MemberVO" useGeneratedKeys="true"
+		keyProperty="memberIdx">
+		INSERT INTO members (
+		naverId,
+		email,
+		password,
+		nickname,
+		role,
+		status
+		)
+		VALUES (
+		#{naverId},
+		#{email},
+		NULL,
+		#{nickname},
+		'USER',
+		'ACTIVE'
+		)
+	</insert>
+
+	<!-- 기존 네이버 회원의 이름과 이메일 갱신 -->
+	<update id="updateNaverMemberProfile"
+		parameterType="com.devstudy.vo.MemberVO">
+		UPDATE members
+		SET nickname = #{nickname},
+		email =
+		#{email}
+		WHERE memberIdx = #{memberIdx}
+		AND naverId = #{naverId}
+		AND
+		status = 'ACTIVE'
 	</update>
 
 </mapper>
