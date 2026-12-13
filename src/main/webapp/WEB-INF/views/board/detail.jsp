@@ -10,7 +10,7 @@
     <link rel="stylesheet"
       href="${pageContext.request.contextPath}/resources/css/header.css">
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/resources/css/board.css?v=2">
+          href="${pageContext.request.contextPath}/resources/css/board.css?v=3">
 
 </head>
 <body>
@@ -112,6 +112,34 @@
             </div>
         </c:if>
     </div>
+    <c:if test="${board.boardType eq 4 and
+                  (empty sessionScope.loginMemberIdx or sessionScope.loginMemberIdx ne board.memberIdx)}">
+        <section id="study-application" class="card study-application">
+            <h2>스터디 참여</h2>
+            <c:if test="${not empty studyApplicationMessage}">
+                <p role="status"><c:out value="${studyApplicationMessage}"/></p>
+            </c:if>
+            <c:if test="${not empty studyApplicationError}">
+                <p role="alert"><c:out value="${studyApplicationError}"/></p>
+            </c:if>
+            <c:choose>
+                <c:when test="${empty sessionScope.loginMemberIdx}">
+                    <a class="button" href="<c:url value='/member/signin'/>">로그인하고 신청</a>
+                </c:when>
+                <c:when test="${studyApplicationStatus eq 'PENDING'}"><p>승인 대기 중</p></c:when>
+                <c:when test="${studyApplicationStatus eq 'APPROVED'}"><p>참여 승인</p></c:when>
+                <c:when test="${studyApplicationStatus eq 'REJECTED'}"><p>참여 거절</p></c:when>
+                <c:otherwise>
+                    <form method="post" action="<c:url value='/board/study/apply'/>">
+                        <input type="hidden" name="boardIdx" value="${board.boardIdx}">
+                        <input type="hidden" name="actionToken" value="${sessionScope.boardActionToken}">
+                        <button class="button button-dark" type="submit">참여 신청</button>
+                    </form>
+                </c:otherwise>
+            </c:choose>
+        </section>
+    </c:if>
+
     <jsp:include page="comments.jsp"/>
 </main>
 </body>

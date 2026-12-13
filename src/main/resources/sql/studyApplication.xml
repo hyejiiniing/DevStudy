@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.devstudy.mapper.StudyApplicationMapper">
+    <select id="findStatus" resultType="string">
+        SELECT status
+        FROM study_application
+        WHERE boardIdx = #{boardIdx} AND memberIdx = #{memberIdx}
+    </select>
+
+    <insert id="apply">
+        INSERT INTO study_application (boardIdx, memberIdx)
+        SELECT b.boardIdx, m.memberIdx
+        FROM board b
+        JOIN members m ON m.memberIdx = #{memberIdx} AND m.status = 'ACTIVE'
+        WHERE b.boardIdx = #{boardIdx}
+          AND b.boardType = 4
+          AND b.memberIdx &lt;&gt; m.memberIdx
+    </insert>
+</mapper>

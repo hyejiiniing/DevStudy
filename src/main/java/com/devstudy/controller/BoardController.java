@@ -30,6 +30,7 @@ import com.devstudy.file.BoardFileStorage;
 import com.devstudy.service.BoardBookmarkService;
 import com.devstudy.service.BoardCommentService;
 import com.devstudy.service.BoardService;
+import com.devstudy.service.StudyApplicationService;
 import com.devstudy.vo.BoardFileVO;
 import com.devstudy.vo.BoardVO;
 import com.devstudy.vo.FaqVO;
@@ -44,13 +45,16 @@ public class BoardController {
 
 	private final BoardCommentService commentService;
 	private final BoardBookmarkService bookmarkService;
+	private final StudyApplicationService studyApplicationService;
 
 	public BoardController(BoardService boardService, BoardFileStorage boardFileStorage,
-			BoardCommentService commentService, BoardBookmarkService bookmarkService) {
+			BoardCommentService commentService, BoardBookmarkService bookmarkService,
+			StudyApplicationService studyApplicationService) {
 		this.boardService = boardService;
 		this.boardFileStorage = boardFileStorage;
 		this.commentService = commentService;
 		this.bookmarkService = bookmarkService;
+		this.studyApplicationService = studyApplicationService;
 	}
 
 	@GetMapping("/list")
@@ -211,8 +215,38 @@ public class BoardController {
         model.addAttribute("comments", commentService.list(boardIdx));
         Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
         model.addAttribute("bookmarked", memberIdx != null && bookmarkService.isSaved(memberIdx, boardIdx));
+        if (Integer.valueOf(4).equals(board.getBoardType()) && memberIdx != null
+                && !Objects.equals(memberIdx, board.getMemberIdx())) {
+            model.addAttribute("studyApplicationStatus", studyApplicationService.findStatus(boardIdx, memberIdx));
+        }
         return "board/detail";
 	}
+
+    @PostMapping("/study/apply")
+    public String applyToStudy(@RequestParam("boardIdx") int boardIdx,
+            @RequestParam("actionToken") String actionToken, HttpSession session,
+            RedirectAttributes flash) throws Exception {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+
+        BoardVO board = findBoard(boardIdx);
+        if (!Integer.valueOf(4).equals(board.getBoardType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "스터디 모집 글에서만 신청할 수 있어요.");
+        }
+        if (Objects.equals(memberIdx, board.getMemberIdx())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "내가 작성한 모집 글에는 신청할 수 없어요.");
+        }
+
+        try {
+            flash.addFlashAttribute("studyApplicationMessage", studyApplicationService.apply(boardIdx, memberIdx));
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("studyApplicationError", e.getMessage());
+        }
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-application";
+    }
 
     @PostMapping("/bookmark")
     public String bookmark(@RequestParam("boardIdx") int boardIdx,
