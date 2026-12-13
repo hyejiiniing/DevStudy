@@ -81,4 +81,43 @@
           ))
         ORDER BY a.createdAt, a.memberIdx
     </select>
+    <select id="listRecruitmentsByOwner" resultType="com.devstudy.vo.StudyRecruitmentVO">
+        SELECT b.boardIdx, b.title, b.studyClosed, b.studyCapacity,
+               COUNT(CASE WHEN a.status = 'APPROVED' THEN 1 END) AS approvedCount,
+               COUNT(CASE WHEN a.status = 'PENDING' THEN 1 END) AS pendingCount
+        FROM board b
+        LEFT JOIN study_application a ON a.boardIdx = b.boardIdx
+            AND a.status IN ('PENDING', 'APPROVED')
+        WHERE b.boardType = 4 AND b.memberIdx = #{ownerIdx}
+        GROUP BY b.boardIdx, b.title, b.studyClosed, b.studyCapacity
+        ORDER BY (pendingCount > 0) DESC, b.boardIdx DESC
+    </select>
+    <resultMap id="meetingResult" type="com.devstudy.vo.StudyMeetingVO">
+        <constructor>
+            <arg column="meetingAt" javaType="java.time.LocalDateTime"/>
+            <arg column="location" javaType="java.lang.String"/>
+            <arg column="meetingUrl" javaType="java.lang.String"/>
+            <arg column="preparation" javaType="java.lang.String"/>
+        </constructor>
+    </resultMap>
+
+    <select id="findMeeting" resultMap="meetingResult">
+        SELECT mt.meetingAt, mt.location, mt.meetingUrl, mt.preparation
+        FROM study_meeting mt
+        JOIN board b ON b.boardIdx = mt.boardIdx
+        WHERE mt.boardIdx = #{boardIdx} AND b.boardType = 4
+          AND (b.memberIdx = #{viewerIdx} OR EXISTS (
+            SELECT 1 FROM study_application a
+            WHERE a.boardIdx = b.boardIdx AND a.memberIdx = #{viewerIdx}
+              AND a.status = 'APPROVED'
+          ))
+    </select>
+
+    <insert id="saveMeeting">
+        INSERT INTO study_meeting (boardIdx, meetingAt, location, meetingUrl, preparation)
+        VALUES (#{boardIdx}, #{meeting.meetingAt}, #{meeting.location},
+                #{meeting.meetingUrl}, #{meeting.preparation})
+        ON DUPLICATE KEY UPDATE meetingAt = #{meeting.meetingAt}, location = #{meeting.location},
+                                meetingUrl = #{meeting.meetingUrl}, preparation = #{meeting.preparation}
+    </insert>
 </mapper>

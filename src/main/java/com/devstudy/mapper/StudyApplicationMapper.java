@@ -5,6 +5,8 @@ import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
 import com.devstudy.vo.StudyApplicantVO;
+import com.devstudy.vo.StudyRecruitmentVO;
+import com.devstudy.vo.StudyMeetingVO;
 
 public interface StudyApplicationMapper {
     String findStatus(@Param("boardIdx") int boardIdx, @Param("memberIdx") long memberIdx);
@@ -25,6 +27,12 @@ public interface StudyApplicationMapper {
     List<String> listConfirmedNicknames(@Param("boardIdx") int boardIdx, @Param("viewerIdx") long viewerIdx);
 
     long countApproved(@Param("boardIdx") int boardIdx);
+
+    List<StudyRecruitmentVO> listRecruitmentsByOwner(@Param("ownerIdx") long ownerIdx);
+
+    StudyMeetingVO findMeeting(@Param("boardIdx") int boardIdx, @Param("viewerIdx") long viewerIdx);
+
+    void saveMeeting(@Param("boardIdx") int boardIdx, @Param("meeting") StudyMeetingVO meeting);
 
     int apply(@Param("boardIdx") int boardIdx, @Param("memberIdx") long memberIdx);
 }

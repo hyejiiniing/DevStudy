@@ -10,7 +10,7 @@
     <link rel="stylesheet"
       href="${pageContext.request.contextPath}/resources/css/header.css">
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/resources/css/board.css?v=5">
+          href="${pageContext.request.contextPath}/resources/css/board.css?v=6">
 
 </head>
 <body>
@@ -209,6 +209,9 @@
         </section>
     </c:if>
 
+    <c:if test="${canViewStudyMeeting}">
+        <jsp:include page="study-meeting.jsp"/>
+    </c:if>
     <jsp:include page="comments.jsp"/>
 </main>
 </body>

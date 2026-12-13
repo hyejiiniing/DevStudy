@@ -63,7 +63,8 @@ public class NotificationController {
             return "redirect:/notifications";
         }
         notifications.markRead(memberIdx, notificationIdx);
-        String section = notification.isForOwner() ? "#study-applicants" : "#study-application";
+        String section = notification.isMeetingUpdate() ? "#study-meeting"
+                : notification.isForOwner() ? "#study-applicants" : "#study-application";
         return "redirect:/board/detail?boardIdx=" + notification.getBoardIdx() + section;
     }
 

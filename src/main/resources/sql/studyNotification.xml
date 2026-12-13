@@ -7,6 +7,13 @@
         VALUES (#{memberIdx}, #{boardIdx}, #{eventType})
     </insert>
 
+    <insert id="notifyMeetingChange">
+        INSERT INTO study_notification (memberIdx, boardIdx, eventType)
+        SELECT memberIdx, boardIdx, 'MEETING_UPDATED'
+        FROM study_application
+        WHERE boardIdx = #{boardIdx} AND status = 'APPROVED'
+    </insert>
+
     <select id="count" resultType="long">
         SELECT COUNT(*) FROM study_notification WHERE memberIdx = #{memberIdx}
     </select>

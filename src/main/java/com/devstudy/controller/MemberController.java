@@ -191,6 +191,7 @@ public class MemberController {
         model.addAttribute("currentBookmarkPage", bookmarks.page());
         model.addAttribute("totalBookmarkPages", bookmarks.pages());
         model.addAttribute("myStudyApplications", studyApplicationService.listByApplicant(id));
+        model.addAttribute("myStudyRecruitments", studyApplicationService.listRecruitmentsByOwner(id));
         return "member/mypage";
     }
 

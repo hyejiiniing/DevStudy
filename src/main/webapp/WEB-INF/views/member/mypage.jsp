@@ -22,6 +22,7 @@
             <a href="#my-comments">작성한 댓글</a>
             <a href="#bookmarks">저장한 게시글</a>
             <a href="#my-studies">신청한 스터디</a>
+            <a href="#my-recruitments">내가 모집한 스터디</a>
         </nav>
     </aside>
     <div>
@@ -164,6 +165,33 @@
                     </li>
                 </c:forEach>
             </ul>
+        </section>
+        <section id="my-recruitments">
+            <h2>내가 모집한 스터디</h2>
+            <c:choose>
+                <c:when test="${empty myStudyRecruitments}">
+                    <p class="posts-empty">아직 올린 스터디 모집 글이 없어요.
+                        <a href="<c:url value='/board/write?boardType=4'/>">모집 글 쓰기 →</a>
+                    </p>
+                </c:when>
+                <c:otherwise>
+                    <ul class="my-studies">
+                        <c:forEach var="study" items="${myStudyRecruitments}">
+                            <c:url var="recruitmentUrl" value="/board/detail">
+                                <c:param name="boardIdx" value="${study.boardIdx}"/>
+                            </c:url>
+                            <li>
+                                <div class="study-info">
+                                    <a href="<c:out value='${recruitmentUrl}'/>"><c:out value="${study.title}"/></a>
+                                    <span>${study.studyClosed ? '모집 마감' : '모집 중'} · 확정 ${study.approvedCount}<c:if test="${not empty study.studyCapacity}"> / ${study.studyCapacity}</c:if>명</span>
+                                    <span class="${study.pendingCount gt 0 ? 'study-pending' : ''}">승인 대기 ${study.pendingCount}건</span>
+                                </div>
+                                <a class="study-manage-link" href="<c:out value='${recruitmentUrl}'/>#study-applicants">신청 관리 →</a>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
         </section>
     </div>
 </main>

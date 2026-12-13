@@ -294,3 +294,11 @@ a:focus-visible, button:focus-visible {
 .study-management-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
 .study-management-header h2 { margin: 0; }
 .study-management-header form { margin: 0; }
+
+#study-meeting dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; }
+#study-meeting dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+#study-meeting a { text-decoration: underline; }
+#study-meeting details { margin-top: 18px; }
+#study-meeting summary { cursor: pointer; }
+#study-meeting label { display: block; margin-top: 14px; }
+#study-meeting textarea { display: block; min-height: 90px; margin-bottom: 12px; }

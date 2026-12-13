@@ -226,12 +226,37 @@ public class BoardController {
                 model.addAttribute("studyApplicationStatus", applicationStatus);
             }
             if (owner || "APPROVED".equals(applicationStatus)) {
+                model.addAttribute("canViewStudyMeeting", true);
+                model.addAttribute("studyMeeting", studyApplicationService.findMeeting(boardIdx, memberIdx));
                 model.addAttribute("confirmedStudyNicknames",
                         studyApplicationService.listConfirmedNicknames(boardIdx, memberIdx));
             }
         }
         return "board/detail";
 	}
+
+    @PostMapping("/study/meeting")
+    public String saveStudyMeeting(@RequestParam("boardIdx") int boardIdx,
+            @RequestParam("meetingAt") String meetingAt, @RequestParam(defaultValue = "") String location,
+            @RequestParam(defaultValue = "") String meetingUrl, @RequestParam(defaultValue = "") String preparation,
+            @RequestParam("actionToken") String actionToken, HttpSession session, RedirectAttributes flash)
+            throws Exception {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+        BoardVO board = findBoard(boardIdx);
+        checkBoardOwner(board, session);
+        try {
+            boolean changed = studyApplicationService.saveMeeting(boardIdx, memberIdx, meetingAt,
+                    location, meetingUrl, preparation);
+            flash.addFlashAttribute("meetingMessage", changed ? "모임 일정을 저장했어요." : "변경된 내용이 없어요.");
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("meetingError", e.getMessage());
+        }
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-meeting";
+    }
 
     @PostMapping("/study/apply")
     public String applyToStudy(@RequestParam("boardIdx") int boardIdx,
