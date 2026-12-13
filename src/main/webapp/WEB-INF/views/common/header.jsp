@@ -31,7 +31,7 @@
 					<form action="${pageContext.request.contextPath}/member/logout"
 						method="post" style="margin: 0;">
 						<a class="button-light"
-							href="${pageContext.request.contextPath}/member/signin">
+							href="${pageContext.request.contextPath}/member/mypage">
 							마이페이지 </a>
 						<button type="submit" class="button-dark">로그아웃</button>
 					</form>

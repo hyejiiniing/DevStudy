@@ -139,6 +139,48 @@ public class MemberController {
         return "redirect:/home";
     }
     
+    @GetMapping("/mypage")
+    public String mypage(HttpSession session, Model model) {
+        Long id = (Long) session.getAttribute("loginMemberIdx");
+        if (id == null) return "redirect:/member/signin";
+
+        MemberVO profile = memberService.getMyProfile(id);
+        if (profile == null) {
+            session.invalidate();
+            return "redirect:/member/signin";
+        }
+        if (session.getAttribute("profileToken") == null) {
+            session.setAttribute("profileToken", UUID.randomUUID().toString());
+        }
+        model.addAttribute("profile", profile);
+        model.addAttribute("joined", profile.getCreatedAt().toLocalDate());
+        model.addAttribute("provider", profile.getNaverId() != null ? "네이버"
+                : profile.getKakaoId() != null ? "카카오" : "이메일");
+        return "member/mypage";
+    }
+
+    @PostMapping("/mypage/nickname")
+    public String updateNickname(
+            @RequestParam("nickname") String nickname,
+            @RequestParam("profileToken") String token,
+            HttpSession session, RedirectAttributes flash) {
+        Long id = (Long) session.getAttribute("loginMemberIdx");
+        if (id == null) return "redirect:/member/signin";
+        if (!token.equals(session.getAttribute("profileToken"))) {
+            flash.addFlashAttribute("errorMessage", "페이지를 새로 열고 다시 시도해주세요.");
+            return "redirect:/member/mypage";
+        }
+        try {
+            memberService.changeNickname(id, nickname);
+            session.setAttribute("loginNickname", nickname.strip());
+            session.removeAttribute("profileToken");
+            flash.addFlashAttribute("successMessage", "닉네임을 변경했어요.");
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/member/mypage";
+    }
+
     @PostMapping("/logout")
     public String logout(HttpSession session) {
 

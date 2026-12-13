@@ -61,8 +61,7 @@ public class BoardController {
 		}
 
 		if (boardType == 6) {
-			model.addAttribute("noticeList", boardService.selectNoticeList());
-			return "board/notice/list";
+			return noticeList(model);
 		}
 
 		if (!"all".equals(searchType) && !"title".equals(searchType) && !"content".equals(searchType)) {
@@ -682,7 +681,7 @@ public class BoardController {
 		model.addAttribute("noticeList", boardService.selectAdminNoticeList(
 				(Long) session.getAttribute("loginMemberIdx"), (String) session.getAttribute("loginRole")));
 
-		return "notice/admin-list";
+		return "notice/admin_list";
 	}
 
 	@GetMapping("/notice/update")

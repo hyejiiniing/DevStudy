@@ -1,0 +1,40 @@
+.mypage {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 48px;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 72px 24px;
+    color: #171717;
+}
+.mypage aside p { margin: 0; font: 600 11px monospace; letter-spacing: 2px; color: #666; }
+.mypage h1 { font-size: 30px; letter-spacing: -1.5px; margin: 12px 0 28px; }
+.mypage nav { display: grid; gap: 4px; }
+.mypage nav a { padding: 13px 16px; border-radius: 9px; font-size: 14px; font-weight: 600; }
+.mypage nav a:hover, .mypage nav a:focus-visible { background: #eee; }
+.mypage section {
+    padding: 32px;
+    border: 1px solid #e5e5e5;
+    border-radius: 18px;
+    background: white;
+    scroll-margin-top: 100px;
+}
+.mypage section + section { margin-top: 20px; }
+.mypage section:target { border-color: #888; }
+.mypage h2 { margin: 0 0 24px; font-size: 20px; letter-spacing: -.7px; }
+.mypage label { font-size: 14px; font-weight: 600; }
+.mypage .nickname-row { display: flex; gap: 10px; margin-top: 9px; }
+.mypage input, .mypage button { height: 46px; border-radius: 9px; font: inherit; font-size: 14px; }
+.mypage input { flex: 1; min-width: 0; border: 1px solid #ccc; padding: 0 14px; }
+.mypage button { background: #171717; color: white; border: none; padding: 0 18px; cursor: pointer; font-weight: 600; }
+.mypage form p { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: #666; }
+.mypage form [role] { color: #171717; font-weight: 700; }
+.mypage dl { display: grid; grid-template-columns: 28% 1fr; gap: 20px; margin: 0; font-size: 14px; }
+.mypage dt { color: #666; }
+.mypage dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 740px) {
+    .mypage { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 36px 16px; }
+    .mypage nav { display: flex; }
+    .mypage h1 { margin-bottom: 12px; }
+    .mypage section { padding: 24px 18px; }
+}

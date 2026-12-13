@@ -89,15 +89,7 @@
 		)
 	</insert>
 
-	<update id="updateKakaoNickname"
-		parameterType="com.devstudy.vo.MemberVO">
-		UPDATE members
-		SET nickname = #{nickname}
-		WHERE memberIdx
-		= #{memberIdx}
-		AND kakaoId = #{kakaoId}
-		AND status = 'ACTIVE'
-	</update>
+
 
 	<!-- 네이버 회원 조회 -->
 	<select id="selectMemberByNaverId"
@@ -137,17 +129,21 @@
 		)
 	</insert>
 
-	<!-- 기존 네이버 회원의 이름과 이메일 갱신 -->
-	<update id="updateNaverMemberProfile"
-		parameterType="com.devstudy.vo.MemberVO">
-		UPDATE members
-		SET nickname = #{nickname},
-		email =
-		#{email}
-		WHERE memberIdx = #{memberIdx}
-		AND naverId = #{naverId}
-		AND
-		status = 'ACTIVE'
-	</update>
+	<!-- 네이버 재로그인 시 이메일만 동기화 -->
+    <update id="updateNaverMemberProfile">
+        UPDATE members SET email = #{email}
+        WHERE memberIdx = #{memberIdx}
+          AND naverId = #{naverId} AND status = 'ACTIVE'
+    </update>
 
+    <select id="selectMyProfile" resultType="com.devstudy.vo.MemberVO">
+        SELECT nickname, email, createdAt, kakaoId, naverId
+        FROM members
+        WHERE memberIdx = #{memberIdx} AND status = 'ACTIVE'
+    </select>
+
+    <update id="updateMyNickname">
+        UPDATE members SET nickname = #{nickname}
+        WHERE memberIdx = #{memberIdx} AND status = 'ACTIVE'
+    </update>
 </mapper>

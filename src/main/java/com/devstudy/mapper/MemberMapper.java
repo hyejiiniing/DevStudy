@@ -8,11 +8,13 @@ public interface MemberMapper {
 	public int insertMember(MemberVO vo) throws Exception;
 	public MemberVO selectMemberByEmail(MemberVO vo) throws Exception;
 	
-	// 카카오
+	public MemberVO selectMyProfile(MemberVO vo);
+    public int updateMyNickname(MemberVO vo);
+
+    // 카카오
 	public MemberVO selectMemberByKakaoId(MemberVO vo) throws Exception;
 	public int insertKakaoMember(MemberVO vo) throws Exception;
-	public int updateKakaoNickname(MemberVO vo) throws Exception;
-	
+
 	// 네이버
 	public MemberVO selectMemberByNaverId(MemberVO vo) throws Exception;
 	public int insertNaverMember(MemberVO vo) throws Exception;

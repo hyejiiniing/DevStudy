@@ -192,13 +192,8 @@ public class MemberServiceImpl implements MemberService {
                                 "카카오 회원 등록에 실패했습니다.");
                     }
 
-                } else if (!savedNickname.equals(member.getNickname())) {
-                    member.setNickname(savedNickname);
-
-                    if (memberMapper.updateKakaoNickname(member) != 1) {
-                        throw new IllegalStateException(
-                                "닉네임 변경에 실패했습니다.");
-                    }
+                } else {
+                    return member;
                 }
 
                 MemberVO result =
@@ -340,12 +335,7 @@ public class MemberServiceImpl implements MemberService {
                     }
 
                 } else {
-                    boolean changed =
-                            !savedNickname.equals(member.getNickname())
-                            || !normalizedEmail.equals(member.getEmail());
-
-                    if (changed) {
-                        member.setNickname(savedNickname);
+                    if (!normalizedEmail.equals(member.getEmail())) {
                         member.setEmail(normalizedEmail);
 
                         if (memberMapper.updateNaverMemberProfile(member) != 1) {
@@ -404,4 +394,33 @@ public class MemberServiceImpl implements MemberService {
                 "네이버 로그인 처리에 실패했습니다.");
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public MemberVO getMyProfile(Long memberIdx) {
+        MemberVO condition = new MemberVO();
+        condition.setMemberIdx(memberIdx);
+        return memberMapper.selectMyProfile(condition);
+    }
+
+    @Override
+    @Transactional
+    public void changeNickname(Long memberIdx, String nickname) {
+        String value = nickname == null ? "" : nickname.strip();
+        int length = value.codePointCount(0, value.length());
+        if (length < 2 || length > 30 || value.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("닉네임은 줄바꿈 없이 2~30자로 입력해주세요.");
+        }
+
+        MemberVO change = new MemberVO();
+        change.setMemberIdx(memberIdx);
+        change.setNickname(value);
+        try {
+            if (memberMapper.updateMyNickname(change) != 1) {
+                throw new IllegalArgumentException("회원 정보를 확인하고 다시 시도해주세요.");
+            }
+        } catch (DuplicateKeyException e) {
+            throw new IllegalArgumentException("이미 사용 중인 닉네임이에요.", e);
+        }
+    }
 }

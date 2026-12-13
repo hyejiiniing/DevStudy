@@ -10,4 +10,6 @@ public interface MemberService {
     public MemberVO signin(MemberVO vo) throws Exception;
     public MemberVO signinKakao(Long kakaoId, String nickname) throws Exception;
     public MemberVO signinNaver(String naverId, String name, String email) throws Exception;
+    MemberVO getMyProfile(Long memberIdx);
+    void changeNickname(Long memberIdx, String nickname);
 }
