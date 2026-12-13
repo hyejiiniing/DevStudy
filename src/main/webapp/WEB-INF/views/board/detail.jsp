@@ -187,6 +187,22 @@
         </section>
     </c:if>
 
+    <c:if test="${confirmedStudyNicknames ne null}">
+        <section class="card study-application" aria-labelledby="confirmed-study-title">
+            <h2 id="confirmed-study-title">참여 확정 명단 <small>${confirmedStudyNicknames.size()}명</small></h2>
+            <c:if test="${empty confirmedStudyNicknames}">
+                <p>아직 참여가 확정된 회원이 없어요.</p>
+            </c:if>
+            <c:if test="${not empty confirmedStudyNicknames}">
+                <ul class="study-applicants">
+                    <c:forEach var="nickname" items="${confirmedStudyNicknames}">
+                        <li><c:out value="${nickname}"/></li>
+                    </c:forEach>
+                </ul>
+            </c:if>
+        </section>
+    </c:if>
+
     <jsp:include page="comments.jsp"/>
 </main>
 </body>

@@ -22,5 +22,7 @@ public interface StudyApplicationMapper {
     int setRecruitmentClosed(@Param("boardIdx") int boardIdx, @Param("ownerIdx") long ownerIdx,
             @Param("closed") boolean closed);
 
+    List<String> listConfirmedNicknames(@Param("boardIdx") int boardIdx, @Param("viewerIdx") long viewerIdx);
+
     int apply(@Param("boardIdx") int boardIdx, @Param("memberIdx") long memberIdx);
 }

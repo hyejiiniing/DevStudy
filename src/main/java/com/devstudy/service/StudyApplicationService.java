@@ -22,6 +22,10 @@ public class StudyApplicationService {
         this.boardMapper = boardMapper;
     }
 
+    public List<String> listConfirmedNicknames(int boardIdx, long viewerIdx) {
+        return mapper.listConfirmedNicknames(boardIdx, viewerIdx);
+    }
+
     public String findStatus(int boardIdx, long memberIdx) {
         return mapper.findStatus(boardIdx, memberIdx);
     }

@@ -59,4 +59,20 @@
         WHERE b.boardIdx = #{boardIdx} AND b.boardType = 4
           AND b.memberIdx = #{ownerIdx} AND b.studyClosed &lt;&gt; #{closed}
     </update>
+    <select id="listConfirmedNicknames" resultType="string">
+        SELECT m.nickname
+        FROM study_application a
+        JOIN board b ON b.boardIdx = a.boardIdx
+        JOIN members m ON m.memberIdx = a.memberIdx
+        WHERE b.boardIdx = #{boardIdx} AND b.boardType = 4
+          AND a.status = 'APPROVED'
+          AND (b.memberIdx = #{viewerIdx} OR EXISTS (
+              SELECT 1
+              FROM study_application viewer
+              WHERE viewer.boardIdx = b.boardIdx
+                AND viewer.memberIdx = #{viewerIdx}
+                AND viewer.status = 'APPROVED'
+          ))
+        ORDER BY a.createdAt, a.memberIdx
+    </select>
 </mapper>

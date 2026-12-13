@@ -216,10 +216,16 @@ public class BoardController {
         Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
         model.addAttribute("bookmarked", memberIdx != null && bookmarkService.isSaved(memberIdx, boardIdx));
         if (Integer.valueOf(4).equals(board.getBoardType()) && memberIdx != null) {
-            if (Objects.equals(memberIdx, board.getMemberIdx())) {
+            boolean owner = Objects.equals(memberIdx, board.getMemberIdx());
+            String applicationStatus = owner ? null : studyApplicationService.findStatus(boardIdx, memberIdx);
+            if (owner) {
                 model.addAttribute("studyApplicants", studyApplicationService.listForOwner(boardIdx, memberIdx));
             } else {
-                model.addAttribute("studyApplicationStatus", studyApplicationService.findStatus(boardIdx, memberIdx));
+                model.addAttribute("studyApplicationStatus", applicationStatus);
+            }
+            if (owner || "APPROVED".equals(applicationStatus)) {
+                model.addAttribute("confirmedStudyNicknames",
+                        studyApplicationService.listConfirmedNicknames(boardIdx, memberIdx));
             }
         }
         return "board/detail";
