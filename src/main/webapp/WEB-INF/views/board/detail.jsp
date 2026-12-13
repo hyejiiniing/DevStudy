@@ -96,6 +96,7 @@
             </div>
         </c:if>
     </div>
+    <jsp:include page="comments.jsp"/>
 </main>
 </body>
 </html>

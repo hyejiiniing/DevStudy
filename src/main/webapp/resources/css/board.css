@@ -234,3 +234,19 @@ a:focus-visible, button:focus-visible {
     .card { padding: 24px 18px; }
     h1 { font-size: 25px; }
 }
+
+.board-comments { margin-top: 28px; scroll-margin-top: 24px; }
+.board-comments h2 { margin: 0 0 20px; font-size: 20px; }
+.board-comments h2 small, .board-comment time, .board-comment small { color: #666; font-size: 12px; }
+.board-comment { padding: 16px 0; border-top: 1px solid #e5e5e5; }
+.board-comment .comment-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+.board-comment .comment-content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.board-comments textarea { display: block; width: 100%; min-height: 94px; margin: 8px 0; resize: vertical; }
+.board-comments a, .comment-actions summary { text-decoration: underline; }
+.comment-actions { display: flex; align-items: flex-start; gap: 12px; }
+.comment-actions details[open] { flex: 1; min-width: 0; }
+.comment-actions summary { cursor: pointer; padding: 10px 0; }
+.comment-create { margin-top: 18px; }
+
+.board-comment { scroll-margin-top: 100px; }
+.board-comment:target { background: #f5f5f5; outline: 2px solid #888; outline-offset: 4px; }

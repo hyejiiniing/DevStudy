@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.devstudy.form.SignupForm;
+import com.devstudy.service.BoardCommentService;
 import com.devstudy.service.MemberService;
 import com.devstudy.vo.MemberVO;
 
@@ -24,8 +25,11 @@ public class MemberController {
 
     private final MemberService memberService;
 
-    public MemberController(MemberService memberService) {
+    private final BoardCommentService commentService;
+
+    public MemberController(MemberService memberService, BoardCommentService commentService) {
         this.memberService = memberService;
+        this.commentService = commentService;
     }
 
     @GetMapping("/signup")
@@ -141,7 +145,8 @@ public class MemberController {
     
     @GetMapping("/mypage")
     public String mypage(HttpSession session, Model model,
-            @RequestParam(name = "page", defaultValue = "1") int page) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "commentPage", defaultValue = "1") long commentPage) {
         Long id = (Long) session.getAttribute("loginMemberIdx");
         if (id == null) return "redirect:/member/signin";
 
@@ -166,6 +171,11 @@ public class MemberController {
         model.addAttribute("startPage", start);
         model.addAttribute("endPage", Math.min(start + 4, activity.pages()));
         model.addAttribute("boardNames", new String[]{"", "커뮤니티", "AI", "자격증", "스터디"});
+        BoardCommentService.CommentPage commentActivity = commentService.listByMember(id, commentPage);
+        model.addAttribute("myComments", commentActivity.comments());
+        model.addAttribute("commentCount", commentActivity.total());
+        model.addAttribute("currentCommentPage", commentActivity.page());
+        model.addAttribute("totalCommentPages", commentActivity.pages());
         return "member/mypage";
     }
 

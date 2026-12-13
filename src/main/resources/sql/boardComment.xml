@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.devstudy.mapper.BoardCommentMapper">
+    <select id="selectByBoard" resultType="com.devstudy.vo.BoardCommentVO">
+        SELECT c.commentIdx, c.memberIdx, m.nickname, c.content, c.createdAt, c.updatedAt
+        FROM board_comment c
+        LEFT JOIN members m ON m.memberIdx = c.memberIdx
+        WHERE c.boardIdx = #{boardIdx}
+        ORDER BY c.commentIdx
+    </select>
+
+    <sql id="commentsByMember">
+        FROM board_comment c
+        JOIN board b ON b.boardIdx = c.boardIdx
+        WHERE c.memberIdx = #{memberIdx}
+    </sql>
+
+    <select id="countByMember" resultType="long">
+        SELECT COUNT(*)
+        <include refid="commentsByMember"/>
+    </select>
+
+    <select id="selectByMember" resultType="com.devstudy.vo.BoardCommentVO">
+        SELECT c.commentIdx, c.boardIdx, b.title AS boardTitle, c.createdAt,
+               CASE WHEN CHAR_LENGTH(c.content) > 100
+                    THEN CONCAT(LEFT(c.content, 100), '…')
+                    ELSE c.content END AS preview
+        <include refid="commentsByMember"/>
+        ORDER BY c.commentIdx DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO board_comment (boardIdx, memberIdx, content)
+        SELECT b.boardIdx, m.memberIdx, #{content}
+        FROM board b
+        JOIN members m ON m.memberIdx = #{memberIdx} AND m.status = 'ACTIVE'
+        WHERE b.boardIdx = #{boardIdx}
+    </insert>
+
+    <update id="update">
+        UPDATE board_comment
+        SET content = #{content}
+        WHERE boardIdx = #{boardIdx} AND commentIdx = #{commentIdx}
+          AND memberIdx = #{memberIdx}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM board_comment
+        WHERE boardIdx = #{boardIdx} AND commentIdx = #{commentIdx}
+          AND memberIdx = #{memberIdx}
+    </delete>
+</mapper>

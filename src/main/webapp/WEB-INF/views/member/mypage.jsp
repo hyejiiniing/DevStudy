@@ -19,6 +19,7 @@
             <a href="#profile">내 프로필</a>
             <a href="#account">계정 정보</a>
             <a href="#posts">작성한 게시글</a>
+            <a href="#my-comments">작성한 댓글</a>
         </nav>
     </aside>
     <div>
@@ -66,13 +67,39 @@
             <c:if test="${totalPages gt 1}">
                 <nav class="post-pages" aria-label="작성한 게시글 페이지">
                     <c:if test="${startPage gt 1}">
-                        <a href="?page=${startPage - 1}#posts" aria-label="이전 5페이지">←</a>
+                        <a href="?page=${startPage - 1}&amp;commentPage=${currentCommentPage}#posts" aria-label="이전 5페이지">←</a>
                     </c:if>
                     <c:forEach var="n" begin="${startPage}" end="${endPage}">
-                        <a href="?page=${n}#posts" aria-current="${n eq currentPage ? 'page' : 'false'}">${n}</a>
+                        <a href="?page=${n}&amp;commentPage=${currentCommentPage}#posts" aria-current="${n eq currentPage ? 'page' : 'false'}">${n}</a>
                     </c:forEach>
                     <c:if test="${endPage lt totalPages}">
-                        <a href="?page=${endPage + 1}#posts" aria-label="다음 5페이지">→</a>
+                        <a href="?page=${endPage + 1}&amp;commentPage=${currentCommentPage}#posts" aria-label="다음 5페이지">→</a>
+                    </c:if>
+                </nav>
+            </c:if>
+        </section>
+        <section id="my-comments">
+            <h2>작성한 댓글 <small>${commentCount}개</small></h2>
+            <c:if test="${empty myComments}">
+                <p class="posts-empty">아직 작성한 댓글이 없어요.</p>
+            </c:if>
+            <c:forEach var="comment" items="${myComments}">
+                <c:url var="commentPostUrl" value="/board/detail">
+                    <c:param name="boardIdx" value="${comment.boardIdx}"/>
+                </c:url>
+                <a class="my-comment" href="<c:out value='${commentPostUrl}'/>#comment-${comment.commentIdx}">
+                    <strong><c:out value="${comment.preview}"/></strong>
+                    <span><c:out value="${comment.boardTitle}"/> · ${comment.createdAt.toLocalDate()}</span>
+                </a>
+            </c:forEach>
+            <c:if test="${totalCommentPages gt 1}">
+                <nav class="post-pages" aria-label="작성한 댓글 페이지">
+                    <c:if test="${currentCommentPage gt 1}">
+                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage - 1}#my-comments">이전</a>
+                    </c:if>
+                    <span aria-current="page">${currentCommentPage} / ${totalCommentPages}</span>
+                    <c:if test="${currentCommentPage lt totalCommentPages}">
+                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage + 1}#my-comments">다음</a>
                     </c:if>
                 </nav>
             </c:if>

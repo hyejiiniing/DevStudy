@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.devstudy.file.BoardFileStorage;
+import com.devstudy.service.BoardCommentService;
 import com.devstudy.service.BoardService;
 import com.devstudy.vo.BoardFileVO;
 import com.devstudy.vo.BoardVO;
@@ -40,10 +41,13 @@ public class BoardController {
 	private final BoardService boardService;
 	private final BoardFileStorage boardFileStorage;
 
-	public BoardController(BoardService boardService, BoardFileStorage boardFileStorage) {
+	private final BoardCommentService commentService;
 
+	public BoardController(BoardService boardService, BoardFileStorage boardFileStorage,
+			BoardCommentService commentService) {
 		this.boardService = boardService;
 		this.boardFileStorage = boardFileStorage;
+		this.commentService = commentService;
 	}
 
 	@GetMapping("/list")
@@ -201,10 +205,63 @@ public class BoardController {
 
 		model.addAttribute("fileList", boardService.selectBoardFileList(condition));
 
-		return "board/detail";
+        model.addAttribute("comments", commentService.list(boardIdx));
+        return "board/detail";
 	}
 
-	@GetMapping("/download")
+    @PostMapping("/comment/create")
+    public String createComment(@RequestParam int boardIdx, @RequestParam String content,
+            @RequestParam String actionToken, HttpSession session, RedirectAttributes flash) throws Exception {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+        findBoard(boardIdx);
+        try {
+            if (!commentService.create(boardIdx, memberIdx, content)) {
+                flash.addFlashAttribute("commentError", "댓글을 등록할 수 없습니다.");
+            }
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("commentError", e.getMessage());
+        }
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#comments";
+    }
+
+    @PostMapping("/comment/update")
+    public String updateComment(@RequestParam int boardIdx, @RequestParam long commentIdx,
+            @RequestParam String content, @RequestParam String actionToken,
+            HttpSession session, RedirectAttributes flash) {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+        try {
+            if (!commentService.update(boardIdx, commentIdx, memberIdx, content)) {
+                flash.addFlashAttribute("commentError", "댓글을 수정할 수 없습니다.");
+            }
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("commentError", e.getMessage());
+        }
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#comments";
+    }
+
+    @PostMapping("/comment/delete")
+    public String deleteComment(@RequestParam int boardIdx, @RequestParam long commentIdx,
+            @RequestParam String actionToken, HttpSession session, RedirectAttributes flash) {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+        if (!commentService.delete(boardIdx, commentIdx, memberIdx)) {
+            flash.addFlashAttribute("commentError", "댓글을 삭제할 수 없습니다.");
+        }
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#comments";
+    }
+
+    @GetMapping("/download")
 	public ResponseEntity<Resource> download(@RequestParam int boardIdx, @RequestParam long fileIdx) throws Exception {
 
 		if (boardIdx <= 0 || fileIdx <= 0) {
