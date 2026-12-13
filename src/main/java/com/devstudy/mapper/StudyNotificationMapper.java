@@ -16,5 +16,7 @@ public interface StudyNotificationMapper {
 
     StudyNotificationVO find(@Param("memberIdx") long memberIdx, @Param("notificationIdx") long notificationIdx);
 
+    int markAllRead(@Param("memberIdx") long memberIdx);
+
     void markRead(@Param("memberIdx") long memberIdx, @Param("notificationIdx") long notificationIdx);
 }

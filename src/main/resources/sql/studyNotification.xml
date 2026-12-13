@@ -39,4 +39,8 @@
         WHERE memberIdx = #{memberIdx} AND notificationIdx = #{notificationIdx}
           AND readAt IS NULL
     </update>
+    <update id="markAllRead">
+        UPDATE study_notification SET readAt = CURRENT_TIMESTAMP
+        WHERE memberIdx = #{memberIdx} AND readAt IS NULL
+    </update>
 </mapper>

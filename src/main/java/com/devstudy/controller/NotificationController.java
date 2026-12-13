@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.devstudy.mapper.StudyNotificationMapper;
 import com.devstudy.vo.StudyNotificationVO;
@@ -40,6 +41,7 @@ public class NotificationController {
         long pages = Math.max(1, Math.ceilDiv(notifications.count(memberIdx), 20));
         long page = Math.max(1, Math.min(requestedPage, pages));
         model.addAttribute("notifications", notifications.list(memberIdx, (page - 1) * 20));
+        model.addAttribute("hasUnreadNotifications", notifications.countUnread(memberIdx) > 0);
         model.addAttribute("page", page);
         model.addAttribute("pages", pages);
         return "member/notifications";
@@ -63,6 +65,26 @@ public class NotificationController {
         notifications.markRead(memberIdx, notificationIdx);
         String section = notification.isForOwner() ? "#study-applicants" : "#study-application";
         return "redirect:/board/detail?boardIdx=" + notification.getBoardIdx() + section;
+    }
+
+    @PostMapping("/notifications/read-all")
+    public String readAll(@RequestParam("token") String token,
+            @RequestParam(name = "page", defaultValue = "1") long page,
+            HttpSession session, RedirectAttributes redirect) {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        if (!token.equals(session.getAttribute("notificationToken"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "알림 목록을 다시 열어주세요.");
+        }
+
+        int updated = notifications.markAllRead(memberIdx);
+        redirect.addFlashAttribute("readAllMessage", updated == 0
+                ? "읽지 않은 알림이 없어요."
+                : "알림을 모두 읽음 처리했어요.");
+        redirect.addAttribute("page", Math.max(1, page));
+        return "redirect:/notifications";
     }
 
     @RequestMapping("/notifications/count")

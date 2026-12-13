@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="<c:url value='/resources/css/mypage.css'/>">
     <style>
         .notification-page { display: block; max-width: 760px; }
+        .notification-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .notification-toolbar h1, .notification-toolbar form { margin: 0; }
         .notification-page ul { list-style: none; margin: 0; padding: 0; }
         .notification-page li + li { margin-top: 8px; }
         .notification-page .notification-item {
@@ -25,7 +27,19 @@
 <body>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 <main class="mypage notification-page">
-    <h1>알림</h1>
+    <div class="notification-toolbar">
+        <h1>알림</h1>
+        <c:if test="${hasUnreadNotifications}">
+            <form method="post" action="<c:url value='/notifications/read-all'/>">
+                <input type="hidden" name="token" value="${sessionScope.notificationToken}">
+                <input type="hidden" name="page" value="${page}">
+                <button type="submit">모두 읽음</button>
+            </form>
+        </c:if>
+    </div>
+    <c:if test="${not empty readAllMessage}">
+        <p role="status"><c:out value="${readAllMessage}"/></p>
+    </c:if>
     <section aria-label="스터디 알림">
         <c:if test="${empty notifications}"><p>아직 받은 알림이 없어요.</p></c:if>
         <ul>
