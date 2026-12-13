@@ -10,7 +10,7 @@
     <link rel="stylesheet"
       href="${pageContext.request.contextPath}/resources/css/header.css">
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/resources/css/board.css">       
+          href="${pageContext.request.contextPath}/resources/css/board.css?v=2">
 
 </head>
 <body>

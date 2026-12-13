@@ -6,7 +6,7 @@
         <p class="message" role="alert"><c:out value="${commentError}"/></p>
     </c:if>
 
-    <c:if test="${empty comments}"><p>아직 댓글이 없어요.</p></c:if>
+    <c:if test="${empty comments}"><p class="comment-empty">아직 댓글이 없어요.</p></c:if>
     <c:forEach var="comment" items="${comments}">
         <article id="comment-${comment.commentIdx}" class="board-comment">
             <div class="comment-meta">
@@ -46,8 +46,11 @@
                 <input type="hidden" name="boardIdx" value="${board.boardIdx}">
                 <input type="hidden" name="actionToken" value="${sessionScope.boardActionToken}">
                 <label for="new-comment">댓글 작성</label>
-                <textarea id="new-comment" name="content" maxlength="1000" required></textarea>
-                <button class="button button-dark" type="submit">댓글 등록</button>
+                <textarea id="new-comment" name="content" maxlength="1000"
+                          placeholder="댓글을 입력해주세요." required></textarea>
+                <div class="comment-submit">
+                    <button class="button button-dark" type="submit">댓글 등록</button>
+                </div>
             </form>
         </c:when>
         <c:otherwise>
