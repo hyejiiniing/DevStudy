@@ -17,4 +17,24 @@
           AND b.boardType = 4
           AND b.memberIdx &lt;&gt; m.memberIdx
     </insert>
+    <select id="listForOwner" resultType="com.devstudy.vo.StudyApplicantVO">
+        SELECT a.memberIdx, m.nickname, a.status, a.createdAt
+        FROM study_application a
+        JOIN board b ON b.boardIdx = a.boardIdx
+        JOIN members m ON m.memberIdx = a.memberIdx
+        WHERE a.boardIdx = #{boardIdx}
+          AND b.boardType = 4 AND b.memberIdx = #{ownerIdx}
+        ORDER BY (a.status = 'PENDING') DESC, a.createdAt DESC, a.memberIdx DESC
+    </select>
+
+    <update id="decide">
+        UPDATE study_application a
+        JOIN board b ON b.boardIdx = a.boardIdx
+        JOIN members owner ON owner.memberIdx = b.memberIdx AND owner.status = 'ACTIVE'
+        SET a.status = #{status}
+        WHERE a.boardIdx = #{boardIdx}
+          AND a.memberIdx = #{applicantIdx}
+          AND b.boardType = 4 AND b.memberIdx = #{ownerIdx}
+          AND a.status = 'PENDING'
+    </update>
 </mapper>

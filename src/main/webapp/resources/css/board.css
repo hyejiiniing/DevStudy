@@ -265,3 +265,17 @@ a:focus-visible, button:focus-visible {
 .study-application { margin-top: 28px; scroll-margin-top: 24px; }
 .study-application h2 { margin: 0 0 16px; font-size: 20px; }
 .study-application p { margin: 12px 0 0; font-size: 14px; }
+
+.study-applicants { margin: 0; padding: 0; list-style: none; }
+.study-applicants li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid #eee;
+}
+.study-applicant-info { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.study-applicant-info span { color: #666; font-size: 13px; }
+.study-decision { display: flex; gap: 8px; margin: 0; }

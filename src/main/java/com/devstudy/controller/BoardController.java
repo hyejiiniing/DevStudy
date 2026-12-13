@@ -215,9 +215,12 @@ public class BoardController {
         model.addAttribute("comments", commentService.list(boardIdx));
         Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
         model.addAttribute("bookmarked", memberIdx != null && bookmarkService.isSaved(memberIdx, boardIdx));
-        if (Integer.valueOf(4).equals(board.getBoardType()) && memberIdx != null
-                && !Objects.equals(memberIdx, board.getMemberIdx())) {
-            model.addAttribute("studyApplicationStatus", studyApplicationService.findStatus(boardIdx, memberIdx));
+        if (Integer.valueOf(4).equals(board.getBoardType()) && memberIdx != null) {
+            if (Objects.equals(memberIdx, board.getMemberIdx())) {
+                model.addAttribute("studyApplicants", studyApplicationService.listForOwner(boardIdx, memberIdx));
+            } else {
+                model.addAttribute("studyApplicationStatus", studyApplicationService.findStatus(boardIdx, memberIdx));
+            }
         }
         return "board/detail";
 	}
@@ -246,6 +249,30 @@ public class BoardController {
             flash.addFlashAttribute("studyApplicationError", e.getMessage());
         }
         return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-application";
+    }
+
+    @PostMapping("/study/decision")
+    public String decideStudyApplication(@RequestParam("boardIdx") int boardIdx,
+            @RequestParam("applicantIdx") long applicantIdx, @RequestParam("approve") boolean approve,
+            @RequestParam("actionToken") String actionToken, HttpSession session,
+            RedirectAttributes flash) throws Exception {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+        BoardVO board = findBoard(boardIdx);
+        if (!Integer.valueOf(4).equals(board.getBoardType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "스터디 모집 글에서만 신청을 처리할 수 있어요.");
+        }
+        checkBoardOwner(board, session);
+
+        if (studyApplicationService.decide(boardIdx, memberIdx, applicantIdx, approve)) {
+            flash.addFlashAttribute("studyApplicationMessage", approve ? "참여 신청을 승인했어요." : "참여 신청을 거절했어요.");
+        } else {
+            flash.addFlashAttribute("studyApplicationError", "이미 처리되었거나 처리할 수 없는 신청이에요.");
+        }
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-applicants";
     }
 
     @PostMapping("/bookmark")

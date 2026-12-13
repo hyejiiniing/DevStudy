@@ -10,7 +10,7 @@
     <link rel="stylesheet"
       href="${pageContext.request.contextPath}/resources/css/header.css">
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/resources/css/board.css?v=3">
+          href="${pageContext.request.contextPath}/resources/css/board.css?v=4">
 
 </head>
 <body>
@@ -137,6 +137,39 @@
                     </form>
                 </c:otherwise>
             </c:choose>
+        </section>
+    </c:if>
+
+    <c:if test="${board.boardType eq 4 and not empty sessionScope.loginMemberIdx
+                  and sessionScope.loginMemberIdx eq board.memberIdx}">
+        <section id="study-applicants" class="card study-application">
+            <h2>참여 신청 관리</h2>
+            <c:if test="${not empty studyApplicationMessage}">
+                <p class="message" role="status"><c:out value="${studyApplicationMessage}"/></p>
+            </c:if>
+            <c:if test="${not empty studyApplicationError}">
+                <p class="message" role="alert"><c:out value="${studyApplicationError}"/></p>
+            </c:if>
+            <c:if test="${empty studyApplicants}"><p>아직 참여 신청이 없어요.</p></c:if>
+            <ul class="study-applicants">
+                <c:forEach var="applicant" items="${studyApplicants}">
+                    <li>
+                        <div class="study-applicant-info">
+                            <strong><c:out value="${applicant.nickname}"/></strong>
+                            <span>${applicant.createdAt.toLocalDate()} · ${applicant.statusLabel}</span>
+                        </div>
+                        <c:if test="${applicant.pending}">
+                            <form class="study-decision" method="post" action="<c:url value='/board/study/decision'/>">
+                                <input type="hidden" name="boardIdx" value="${board.boardIdx}">
+                                <input type="hidden" name="applicantIdx" value="${applicant.memberIdx}">
+                                <input type="hidden" name="actionToken" value="${sessionScope.boardActionToken}">
+                                <button class="button" type="submit" name="approve" value="false">거절</button>
+                                <button class="button button-dark" type="submit" name="approve" value="true">승인</button>
+                            </form>
+                        </c:if>
+                    </li>
+                </c:forEach>
+            </ul>
         </section>
     </c:if>
 
