@@ -1,5 +1,7 @@
 package com.devstudy.mapper;
 
+import java.util.List;
+import com.devstudy.vo.BoardVO;
 import com.devstudy.vo.MemberVO;
 
 public interface MemberMapper {
@@ -9,6 +11,8 @@ public interface MemberMapper {
 	public MemberVO selectMemberByEmail(MemberVO vo) throws Exception;
 	
 	public MemberVO selectMyProfile(MemberVO vo);
+    long countMyPosts(BoardVO condition);
+    List<BoardVO> selectMyPosts(BoardVO condition);
     public int updateMyNickname(MemberVO vo);
 
     // 카카오

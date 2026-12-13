@@ -38,3 +38,26 @@
     .mypage h1 { margin-bottom: 12px; }
     .mypage section { padding: 24px 18px; }
 }
+
+.mypage aside nav { flex-wrap: wrap; }
+.mypage #posts small { margin-left: 6px; color: #666; font-size: 14px; }
+.mypage .my-post {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0;
+    border-top: 1px solid #eee;
+    font-size: 14px;
+}
+.mypage .my-post strong { overflow-wrap: anywhere; font-weight: 600; }
+.mypage .my-post span, .mypage .posts-empty { color: #666; font-size: 12px; }
+.mypage .posts-empty a { display: inline-block; margin-left: 8px; color: #171717; }
+.mypage .my-post:hover strong, .mypage .posts-empty a { text-decoration: underline; }
+.mypage .post-pages { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+.mypage .post-pages a { padding: 8px; min-width: 30px; text-align: center; }
+.mypage .post-pages [aria-current="page"] { background: #171717; color: white; }
+@media (max-width: 600px) {
+    .mypage .my-post { grid-template-columns: 1fr; gap: 6px; }
+    .mypage aside nav a { padding: 10px 8px; font-size: 13px; }
+}

@@ -146,4 +146,19 @@
         UPDATE members SET nickname = #{nickname}
         WHERE memberIdx = #{memberIdx} AND status = 'ACTIVE'
     </update>
+    <sql id="myPostFilter">
+        FROM board
+        WHERE memberIdx = #{memberIdx} AND boardType IN (1, 2, 3, 4)
+    </sql>
+
+    <select id="countMyPosts" resultType="long">
+        SELECT COUNT(*) <include refid="myPostFilter"/>
+    </select>
+
+    <select id="selectMyPosts" resultType="com.devstudy.vo.BoardVO">
+        SELECT boardIdx, boardType, title, createdAt, viewCount
+        <include refid="myPostFilter"/>
+        ORDER BY boardIdx DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
 </mapper>

@@ -18,6 +18,7 @@
         <nav aria-label="마이페이지 메뉴">
             <a href="#profile">내 프로필</a>
             <a href="#account">계정 정보</a>
+            <a href="#posts">작성한 게시글</a>
         </nav>
     </aside>
     <div>
@@ -47,6 +48,34 @@
                 <dt>이메일</dt><dd><c:out value="${empty profile.email ? '미등록' : profile.email}"/></dd>
                 <dt>가입일</dt><dd><c:out value="${joined}"/></dd>
             </dl>
+        </section>
+        <section id="posts">
+            <h2>작성한 게시글 <small>${postCount}개</small></h2>
+            <c:if test="${empty posts}">
+                <p class="posts-empty">아직 작성한 게시글이 없어요.
+                    <a href="<c:url value='/board/write?boardType=1'/>">첫 글 쓰기 →</a>
+                </p>
+            </c:if>
+            <c:forEach var="post" items="${posts}">
+                <a class="my-post" href="<c:url value='/board/detail?boardIdx=${post.boardIdx}'/>">
+                    <span>${boardNames[post.boardType]}</span>
+                    <strong><c:out value="${post.title}"/></strong>
+                    <span>${post.createdAt.toLocalDate()} · 조회 ${post.viewCount}</span>
+                </a>
+            </c:forEach>
+            <c:if test="${totalPages gt 1}">
+                <nav class="post-pages" aria-label="작성한 게시글 페이지">
+                    <c:if test="${startPage gt 1}">
+                        <a href="?page=${startPage - 1}#posts" aria-label="이전 5페이지">←</a>
+                    </c:if>
+                    <c:forEach var="n" begin="${startPage}" end="${endPage}">
+                        <a href="?page=${n}#posts" aria-current="${n eq currentPage ? 'page' : 'false'}">${n}</a>
+                    </c:forEach>
+                    <c:if test="${endPage lt totalPages}">
+                        <a href="?page=${endPage + 1}#posts" aria-label="다음 5페이지">→</a>
+                    </c:if>
+                </nav>
+            </c:if>
         </section>
     </div>
 </main>

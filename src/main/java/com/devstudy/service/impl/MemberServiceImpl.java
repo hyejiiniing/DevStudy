@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.devstudy.form.SignupForm;
 import com.devstudy.mapper.MemberMapper;
 import com.devstudy.service.MemberService;
+import com.devstudy.vo.BoardVO;
 import com.devstudy.vo.MemberVO;
 
 
@@ -28,6 +29,18 @@ public class MemberServiceImpl implements MemberService {
         this.passwordEncoder = passwordEncoder;
         this.dummyPasswordHash =
                 passwordEncoder.encode(UUID.randomUUID().toString());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PostPage getMyPosts(Long memberIdx, int page) {
+        BoardVO condition = new BoardVO();
+        condition.setMemberIdx(memberIdx);
+        long total = memberMapper.countMyPosts(condition);
+        int pages = (int) Math.max(1L, Math.ceilDiv(total, condition.getPageSize()));
+        int current = Math.max(1, Math.min(page, pages));
+        condition.setPage(current);
+        return new PostPage(memberMapper.selectMyPosts(condition), total, current, pages);
     }
 
     @Override

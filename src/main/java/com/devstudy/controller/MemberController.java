@@ -140,7 +140,8 @@ public class MemberController {
     }
     
     @GetMapping("/mypage")
-    public String mypage(HttpSession session, Model model) {
+    public String mypage(HttpSession session, Model model,
+            @RequestParam(name = "page", defaultValue = "1") int page) {
         Long id = (Long) session.getAttribute("loginMemberIdx");
         if (id == null) return "redirect:/member/signin";
 
@@ -156,6 +157,15 @@ public class MemberController {
         model.addAttribute("joined", profile.getCreatedAt().toLocalDate());
         model.addAttribute("provider", profile.getNaverId() != null ? "네이버"
                 : profile.getKakaoId() != null ? "카카오" : "이메일");
+        MemberService.PostPage activity = memberService.getMyPosts(id, page);
+        int start = ((activity.page() - 1) / 5) * 5 + 1;
+        model.addAttribute("posts", activity.posts());
+        model.addAttribute("postCount", activity.total());
+        model.addAttribute("currentPage", activity.page());
+        model.addAttribute("totalPages", activity.pages());
+        model.addAttribute("startPage", start);
+        model.addAttribute("endPage", Math.min(start + 4, activity.pages()));
+        model.addAttribute("boardNames", new String[]{"", "커뮤니티", "AI", "자격증", "스터디"});
         return "member/mypage";
     }
 
