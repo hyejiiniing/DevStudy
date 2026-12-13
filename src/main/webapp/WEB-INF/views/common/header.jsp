@@ -28,6 +28,9 @@
 								value="${sessionScope.loginNickname}" />
 					</strong>님
 					</span>
+                    <a class="button-light" href="<c:url value='/notifications'/>">
+                        알림<jsp:include page="/notifications/count"/>
+                    </a>
 					<form action="${pageContext.request.contextPath}/member/logout"
 						method="post" style="margin: 0;">
 						<a class="button-light"

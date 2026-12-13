@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.devstudy.mapper.BoardMapper;
 import com.devstudy.mapper.StudyApplicationMapper;
+import com.devstudy.mapper.StudyNotificationMapper;
 import com.devstudy.vo.BoardVO;
 import com.devstudy.vo.StudyApplicantVO;
 
@@ -17,7 +18,11 @@ public class StudyApplicationService {
 
     private final BoardMapper boardMapper;
 
-    public StudyApplicationService(StudyApplicationMapper mapper, BoardMapper boardMapper) {
+    private final StudyNotificationMapper notifications;
+
+    public StudyApplicationService(StudyApplicationMapper mapper, BoardMapper boardMapper,
+            StudyNotificationMapper notifications) {
+        this.notifications = notifications;
         this.mapper = mapper;
         this.boardMapper = boardMapper;
     }
@@ -49,6 +54,7 @@ public class StudyApplicationService {
                 && mapper.setRecruitmentClosed(boardIdx, ownerIdx, true) != 1) {
             throw new IllegalStateException("정원이 찼지만 모집을 마감하지 못했어요.");
         }
+        notifications.insert(applicantIdx, boardIdx, approve ? "APPROVED" : "REJECTED");
         return true;
     }
 
@@ -77,13 +83,14 @@ public class StudyApplicationService {
         }
 
         try {
-            if (mapper.apply(boardIdx, memberIdx) == 1) {
-                return "스터디 참여 신청을 보냈어요.";
+            if (mapper.apply(boardIdx, memberIdx) != 1) {
+                throw new IllegalArgumentException("현재 이 스터디에 신청할 수 없어요.");
             }
-            throw new IllegalArgumentException("현재 이 스터디에 신청할 수 없어요.");
         } catch (DuplicateKeyException e) {
             return "이미 신청한 스터디예요.";
         }
+        notifications.insert(board.getMemberIdx(), boardIdx, "APPLIED");
+        return "스터디 참여 신청을 보냈어요.";
     }
     private BoardVO lockStudy(int boardIdx) throws Exception {
         BoardVO condition = new BoardVO();

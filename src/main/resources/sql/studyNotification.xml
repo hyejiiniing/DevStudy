@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.devstudy.mapper.StudyNotificationMapper">
+    <insert id="insert">
+        INSERT INTO study_notification (memberIdx, boardIdx, eventType)
+        VALUES (#{memberIdx}, #{boardIdx}, #{eventType})
+    </insert>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM study_notification WHERE memberIdx = #{memberIdx}
+    </select>
+
+    <select id="countUnread" resultType="long">
+        SELECT COUNT(*) FROM study_notification
+        WHERE memberIdx = #{memberIdx} AND readAt IS NULL
+    </select>
+
+    <sql id="notificationByMember">
+        SELECT n.notificationIdx, n.boardIdx, b.title, n.eventType, n.createdAt, n.readAt
+        FROM study_notification n
+        JOIN board b ON b.boardIdx = n.boardIdx
+        WHERE n.memberIdx = #{memberIdx}
+    </sql>
+
+    <select id="list" resultType="com.devstudy.vo.StudyNotificationVO">
+        <include refid="notificationByMember"/>
+        ORDER BY n.notificationIdx DESC
+        LIMIT 20 OFFSET #{offset}
+    </select>
+
+    <select id="find" resultType="com.devstudy.vo.StudyNotificationVO">
+        <include refid="notificationByMember"/>
+        AND n.notificationIdx = #{notificationIdx}
+    </select>
+
+    <update id="markRead">
+        UPDATE study_notification SET readAt = CURRENT_TIMESTAMP
+        WHERE memberIdx = #{memberIdx} AND notificationIdx = #{notificationIdx}
+          AND readAt IS NULL
+    </update>
+</mapper>
