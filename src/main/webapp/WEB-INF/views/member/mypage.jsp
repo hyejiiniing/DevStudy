@@ -20,6 +20,7 @@
             <a href="#account">계정 정보</a>
             <a href="#posts">작성한 게시글</a>
             <a href="#my-comments">작성한 댓글</a>
+            <a href="#bookmarks">저장한 게시글</a>
         </nav>
     </aside>
     <div>
@@ -67,13 +68,13 @@
             <c:if test="${totalPages gt 1}">
                 <nav class="post-pages" aria-label="작성한 게시글 페이지">
                     <c:if test="${startPage gt 1}">
-                        <a href="?page=${startPage - 1}&amp;commentPage=${currentCommentPage}#posts" aria-label="이전 5페이지">←</a>
+                        <a href="?page=${startPage - 1}&amp;commentPage=${currentCommentPage}&amp;bookmarkPage=${currentBookmarkPage}#posts" aria-label="이전 5페이지">←</a>
                     </c:if>
                     <c:forEach var="n" begin="${startPage}" end="${endPage}">
-                        <a href="?page=${n}&amp;commentPage=${currentCommentPage}#posts" aria-current="${n eq currentPage ? 'page' : 'false'}">${n}</a>
+                        <a href="?page=${n}&amp;commentPage=${currentCommentPage}&amp;bookmarkPage=${currentBookmarkPage}#posts" aria-current="${n eq currentPage ? 'page' : 'false'}">${n}</a>
                     </c:forEach>
                     <c:if test="${endPage lt totalPages}">
-                        <a href="?page=${endPage + 1}&amp;commentPage=${currentCommentPage}#posts" aria-label="다음 5페이지">→</a>
+                        <a href="?page=${endPage + 1}&amp;commentPage=${currentCommentPage}&amp;bookmarkPage=${currentBookmarkPage}#posts" aria-label="다음 5페이지">→</a>
                     </c:if>
                 </nav>
             </c:if>
@@ -95,11 +96,36 @@
             <c:if test="${totalCommentPages gt 1}">
                 <nav class="post-pages" aria-label="작성한 댓글 페이지">
                     <c:if test="${currentCommentPage gt 1}">
-                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage - 1}#my-comments">이전</a>
+                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage - 1}&amp;bookmarkPage=${currentBookmarkPage}#my-comments">이전</a>
                     </c:if>
                     <span aria-current="page">${currentCommentPage} / ${totalCommentPages}</span>
                     <c:if test="${currentCommentPage lt totalCommentPages}">
-                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage + 1}#my-comments">다음</a>
+                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage + 1}&amp;bookmarkPage=${currentBookmarkPage}#my-comments">다음</a>
+                    </c:if>
+                </nav>
+            </c:if>
+        </section>
+        <section id="bookmarks">
+            <h2>저장한 게시글 <small>${bookmarkCount}개</small></h2>
+            <c:if test="${empty bookmarkedPosts}">
+                <p class="posts-empty">저장한 게시글이 없어요.</p>
+            </c:if>
+            <c:forEach var="post" items="${bookmarkedPosts}">
+                <c:url var="savedPostUrl" value="/board/detail">
+                    <c:param name="boardIdx" value="${post.boardIdx}"/>
+                </c:url>
+                <a class="my-comment" href="<c:out value='${savedPostUrl}'/>">
+                    <strong><c:out value="${post.title}"/></strong>
+                </a>
+            </c:forEach>
+            <c:if test="${totalBookmarkPages gt 1}">
+                <nav class="post-pages" aria-label="저장한 게시글 페이지">
+                    <c:if test="${currentBookmarkPage gt 1}">
+                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage}&amp;bookmarkPage=${currentBookmarkPage - 1}#bookmarks">이전</a>
+                    </c:if>
+                    <span aria-current="page">${currentBookmarkPage} / ${totalBookmarkPages}</span>
+                    <c:if test="${currentBookmarkPage lt totalBookmarkPages}">
+                        <a href="?page=${currentPage}&amp;commentPage=${currentCommentPage}&amp;bookmarkPage=${currentBookmarkPage + 1}#bookmarks">다음</a>
                     </c:if>
                 </nav>
             </c:if>

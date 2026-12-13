@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.devstudy.form.SignupForm;
+import com.devstudy.service.BoardBookmarkService;
 import com.devstudy.service.BoardCommentService;
 import com.devstudy.service.MemberService;
 import com.devstudy.vo.MemberVO;
@@ -26,10 +27,12 @@ public class MemberController {
     private final MemberService memberService;
 
     private final BoardCommentService commentService;
+    private final BoardBookmarkService bookmarkService;
 
-    public MemberController(MemberService memberService, BoardCommentService commentService) {
+    public MemberController(MemberService memberService, BoardCommentService commentService, BoardBookmarkService bookmarkService) {
         this.memberService = memberService;
         this.commentService = commentService;
+        this.bookmarkService = bookmarkService;
     }
 
     @GetMapping("/signup")
@@ -146,7 +149,8 @@ public class MemberController {
     @GetMapping("/mypage")
     public String mypage(HttpSession session, Model model,
             @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "commentPage", defaultValue = "1") long commentPage) {
+            @RequestParam(name = "commentPage", defaultValue = "1") long commentPage,
+            @RequestParam(name = "bookmarkPage", defaultValue = "1") long bookmarkPage) {
         Long id = (Long) session.getAttribute("loginMemberIdx");
         if (id == null) return "redirect:/member/signin";
 
@@ -176,6 +180,11 @@ public class MemberController {
         model.addAttribute("commentCount", commentActivity.total());
         model.addAttribute("currentCommentPage", commentActivity.page());
         model.addAttribute("totalCommentPages", commentActivity.pages());
+        BoardBookmarkService.BookmarkPage bookmarks = bookmarkService.listByMember(id, bookmarkPage);
+        model.addAttribute("bookmarkedPosts", bookmarks.posts());
+        model.addAttribute("bookmarkCount", bookmarks.total());
+        model.addAttribute("currentBookmarkPage", bookmarks.page());
+        model.addAttribute("totalBookmarkPages", bookmarks.pages());
         return "member/mypage";
     }
 

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.devstudy.mapper.BoardBookmarkMapper">
+    <select id="exists" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM board_bookmark
+            WHERE memberIdx = #{memberIdx} AND boardIdx = #{boardIdx}
+        )
+    </select>
+
+    <insert id="save">
+        INSERT INTO board_bookmark (memberIdx, boardIdx)
+        SELECT m.memberIdx, b.boardIdx
+        FROM members m
+        JOIN board b ON b.boardIdx = #{boardIdx}
+        WHERE m.memberIdx = #{memberIdx} AND m.status = 'ACTIVE'
+        ON DUPLICATE KEY UPDATE savedAt = board_bookmark.savedAt
+    </insert>
+
+    <delete id="remove">
+        DELETE FROM board_bookmark
+        WHERE memberIdx = #{memberIdx} AND boardIdx = #{boardIdx}
+    </delete>
+
+    <sql id="byMember">
+        FROM board_bookmark bm
+        JOIN board b ON b.boardIdx = bm.boardIdx
+        WHERE bm.memberIdx = #{memberIdx}
+    </sql>
+
+    <select id="countByMember" resultType="long">
+        SELECT COUNT(*) <include refid="byMember"/>
+    </select>
+
+    <select id="selectByMember" resultType="com.devstudy.vo.BoardVO">
+        SELECT b.boardIdx, b.title
+        <include refid="byMember"/>
+        ORDER BY bm.savedAt DESC, bm.bookmarkIdx DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+</mapper>

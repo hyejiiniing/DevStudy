@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.devstudy.file.BoardFileStorage;
+import com.devstudy.service.BoardBookmarkService;
 import com.devstudy.service.BoardCommentService;
 import com.devstudy.service.BoardService;
 import com.devstudy.vo.BoardFileVO;
@@ -42,12 +43,14 @@ public class BoardController {
 	private final BoardFileStorage boardFileStorage;
 
 	private final BoardCommentService commentService;
+	private final BoardBookmarkService bookmarkService;
 
 	public BoardController(BoardService boardService, BoardFileStorage boardFileStorage,
-			BoardCommentService commentService) {
+			BoardCommentService commentService, BoardBookmarkService bookmarkService) {
 		this.boardService = boardService;
 		this.boardFileStorage = boardFileStorage;
 		this.commentService = commentService;
+		this.bookmarkService = bookmarkService;
 	}
 
 	@GetMapping("/list")
@@ -206,8 +209,24 @@ public class BoardController {
 		model.addAttribute("fileList", boardService.selectBoardFileList(condition));
 
         model.addAttribute("comments", commentService.list(boardIdx));
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        model.addAttribute("bookmarked", memberIdx != null && bookmarkService.isSaved(memberIdx, boardIdx));
         return "board/detail";
 	}
+
+    @PostMapping("/bookmark")
+    public String bookmark(@RequestParam("boardIdx") int boardIdx,
+            @RequestParam("saved") boolean saved, @RequestParam("actionToken") String actionToken,
+            HttpSession session) throws Exception {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+        findBoard(boardIdx);
+        bookmarkService.setSaved(memberIdx, boardIdx, saved);
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#bookmark";
+    }
 
     @PostMapping("/comment/create")
     public String createComment(@RequestParam int boardIdx, @RequestParam String content,

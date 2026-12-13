@@ -62,7 +62,7 @@
     .mypage aside nav a { padding: 10px 8px; font-size: 13px; }
 }
 
-.mypage #my-comments small { margin-left: 6px; color: #666; font-size: 14px; }
+.mypage #my-comments small, .mypage #bookmarks small { margin-left: 6px; color: #666; font-size: 14px; }
 .mypage .my-comment { display: grid; gap: 6px; padding: 15px 0; border-top: 1px solid #eee; overflow-wrap: anywhere; }
 .mypage .my-comment strong { font-size: 14px; font-weight: 600; }
 .mypage .my-comment span { color: #666; font-size: 12px; }

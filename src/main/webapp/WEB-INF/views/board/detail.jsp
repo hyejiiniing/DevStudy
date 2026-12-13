@@ -71,6 +71,22 @@
             ← 목록
         </a>
 
+        <c:choose>
+            <c:when test="${not empty sessionScope.loginMemberIdx}">
+                <form id="bookmark" method="post" action="<c:url value='/board/bookmark'/>">
+                    <input type="hidden" name="boardIdx" value="${board.boardIdx}">
+                    <input type="hidden" name="saved" value="${not bookmarked}">
+                    <input type="hidden" name="actionToken" value="${sessionScope.boardActionToken}">
+                    <button type="submit" class="button ${bookmarked ? 'button-dark' : ''}">
+                        ${bookmarked ? '저장 취소' : '게시글 저장'}
+                    </button>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <a class="button" href="<c:url value='/member/signin'/>">로그인하고 저장</a>
+            </c:otherwise>
+        </c:choose>
+
         <c:if test="${not empty sessionScope.loginMemberIdx
                      and sessionScope.loginMemberIdx == board.memberIdx
                      and (board.boardType != 6 or sessionScope.loginRole == 'ADMIN')}">
