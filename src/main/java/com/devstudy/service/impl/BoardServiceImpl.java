@@ -21,6 +21,7 @@ import com.devstudy.mapper.BoardMapper;
 import com.devstudy.service.BoardService;
 import com.devstudy.vo.BoardFileVO;
 import com.devstudy.vo.BoardVO;
+import com.devstudy.mapper.StudyApplicationMapper;
 import com.devstudy.vo.FaqVO;
 import com.devstudy.vo.NoticeVO;
 
@@ -32,9 +33,11 @@ public class BoardServiceImpl implements BoardService {
 	private final BoardMapper boardMapper;
 	private final BoardFileMapper boardFileMapper;
 	private final BoardFileStorage boardFileStorage;
+	private final StudyApplicationMapper studyApplicationMapper;
 
 	public BoardServiceImpl(BoardMapper boardMapper, BoardFileMapper boardFileMapper,
-			BoardFileStorage boardFileStorage) {
+			BoardFileStorage boardFileStorage, StudyApplicationMapper studyApplicationMapper) {
+		this.studyApplicationMapper = studyApplicationMapper;
 
 		this.boardMapper = boardMapper;
 		this.boardFileMapper = boardFileMapper;
@@ -145,7 +148,12 @@ public class BoardServiceImpl implements BoardService {
 		validateContent(vo);
 
 		vo.setMemberIdx(loginMemberIdx);
-		vo.setBoardIdx(null);
+        vo.setBoardIdx(null);
+        if (vo.getBoardType() == 4) {
+            validateStudyCapacity(vo.getStudyCapacity());
+        } else {
+            vo.setStudyCapacity(null);
+        }
 
 		int result = boardMapper.insertBoard(vo);
 
@@ -170,7 +178,23 @@ public class BoardServiceImpl implements BoardService {
 			throw new IllegalArgumentException("게시글이 없거나 수정 권한이 없습니다.");
 		}
 
-		vo.setBoardType(existing.getBoardType());
+        vo.setBoardType(existing.getBoardType());
+        vo.setStudyClosed(false);
+        if (existing.getBoardType() == 4) {
+            Integer capacity = vo.getStudyCapacity();
+            if (capacity == null) {
+                vo.setStudyCapacity(existing.getStudyCapacity());
+            } else {
+                validateStudyCapacity(capacity);
+                long approved = studyApplicationMapper.countApproved(vo.getBoardIdx());
+                if (capacity < approved) {
+                    throw new IllegalArgumentException("모집 정원은 이미 승인한 " + approved + "명보다 작을 수 없어요.");
+                }
+                vo.setStudyClosed(capacity == approved);
+            }
+        } else {
+            vo.setStudyCapacity(null);
+        }
 
 		validateContent(vo);
 		vo.setMemberIdx(loginMemberIdx);
@@ -228,7 +252,13 @@ public class BoardServiceImpl implements BoardService {
 		return deletedCount;
 	}
 
-	private void validateLogin(Long loginMemberIdx) {
+    private void validateStudyCapacity(Integer capacity) {
+        if (capacity == null || capacity < 1 || capacity > 100) {
+            throw new IllegalArgumentException("추가 모집 인원을 1~100명으로 입력해주세요.");
+        }
+    }
+
+    private void validateLogin(Long loginMemberIdx) {
 		if (loginMemberIdx == null) {
 			throw new IllegalArgumentException("로그인이 필요합니다.");
 		}

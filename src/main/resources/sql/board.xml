@@ -32,6 +32,11 @@
 		SELECT boardIdx,
 		boardType,
 		studyClosed,
+		studyCapacity,
+        CASE WHEN boardType = 4 THEN (
+            SELECT COUNT(*) FROM study_application a
+            WHERE a.boardIdx = board.boardIdx AND a.status = 'APPROVED'
+        ) ELSE 0 END AS approvedStudyCount,
 		category,
 		memberIdx,
 		title,
@@ -60,13 +65,15 @@
 		category,
 		memberIdx,
 		title,
-		content
+		content,
+		studyCapacity
 		) VALUES (
 		#{boardType},
 		#{category},
 		#{memberIdx},
 		#{title},
-		#{content}
+		#{content},
+		#{studyCapacity,jdbcType=INTEGER}
 		)
 
 	</insert>
@@ -76,6 +83,11 @@
 		SELECT boardIdx,
 		boardType,
 		studyClosed,
+		studyCapacity,
+        CASE WHEN boardType = 4 THEN (
+            SELECT COUNT(*) FROM study_application a
+            WHERE a.boardIdx = board.boardIdx AND a.status = 'APPROVED'
+        ) ELSE 0 END AS approvedStudyCount,
 		category,
 		memberIdx,
 		title,
@@ -91,8 +103,10 @@
 		UPDATE board
 		SET category = #{category},
 		title = #{title},
-		content = #{content},
-		updatedAt = CURRENT_TIMESTAMP
+        content = #{content},
+        studyCapacity = #{studyCapacity,jdbcType=INTEGER},
+        studyClosed = CASE WHEN #{studyClosed} THEN 1 ELSE studyClosed END,
+        updatedAt = CURRENT_TIMESTAMP
 		WHERE boardIdx = #{boardIdx}
 		AND memberIdx = #{memberIdx}
 	</update>
@@ -109,6 +123,7 @@
 		SELECT boardIdx,
 		boardType,
 		studyClosed,
+		studyCapacity,
 		memberIdx
 		FROM board
 		WHERE boardIdx = #{boardIdx}

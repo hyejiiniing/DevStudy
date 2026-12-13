@@ -34,8 +34,22 @@ public class StudyApplicationService {
         return mapper.listForOwner(boardIdx, ownerIdx);
     }
 
-    public boolean decide(int boardIdx, long ownerIdx, long applicantIdx, boolean approve) {
-        return mapper.decide(boardIdx, ownerIdx, applicantIdx, approve ? "APPROVED" : "REJECTED") == 1;
+    @Transactional(rollbackFor = Exception.class)
+    public boolean decide(int boardIdx, long ownerIdx, long applicantIdx, boolean approve) throws Exception {
+        BoardVO board = lockStudy(boardIdx);
+        Integer capacity = board.getStudyCapacity();
+        long approved = approve && capacity != null ? mapper.countApproved(boardIdx) : 0;
+        if (approve && capacity != null && approved >= capacity) {
+            throw new IllegalArgumentException("모집 정원이 찼어요. 추가 승인하려면 정원을 늘려주세요.");
+        }
+        if (mapper.decide(boardIdx, ownerIdx, applicantIdx, approve ? "APPROVED" : "REJECTED") != 1) {
+            return false;
+        }
+        if (approve && capacity != null && approved + 1 == capacity && !board.isStudyClosed()
+                && mapper.setRecruitmentClosed(boardIdx, ownerIdx, true) != 1) {
+            throw new IllegalStateException("정원이 찼지만 모집을 마감하지 못했어요.");
+        }
+        return true;
     }
 
     public List<StudyApplicantVO> listByApplicant(long memberIdx) {
@@ -46,18 +60,18 @@ public class StudyApplicationService {
         return mapper.cancelPending(boardIdx, memberIdx) == 1;
     }
 
-    public boolean setRecruitmentClosed(int boardIdx, long ownerIdx, boolean closed) {
+    @Transactional(rollbackFor = Exception.class)
+    public boolean setRecruitmentClosed(int boardIdx, long ownerIdx, boolean closed) throws Exception {
+        BoardVO board = lockStudy(boardIdx);
+        if (!closed && board.getStudyCapacity() != null && mapper.countApproved(boardIdx) >= board.getStudyCapacity()) {
+            throw new IllegalArgumentException("정원이 찼어요. 모집을 다시 열려면 정원을 늘려주세요.");
+        }
         return mapper.setRecruitmentClosed(boardIdx, ownerIdx, closed) == 1;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public String apply(int boardIdx, long memberIdx) throws Exception {
-        BoardVO condition = new BoardVO();
-        condition.setBoardIdx(boardIdx);
-        BoardVO board = boardMapper.selectBoardForUpdate(condition);
-        if (board == null || !Integer.valueOf(4).equals(board.getBoardType())) {
-            throw new IllegalArgumentException("스터디 모집 글을 찾을 수 없어요.");
-        }
+        BoardVO board = lockStudy(boardIdx);
         if (board.isStudyClosed()) {
             throw new IllegalArgumentException("모집이 마감된 스터디예요.");
         }
@@ -70,5 +84,14 @@ public class StudyApplicationService {
         } catch (DuplicateKeyException e) {
             return "이미 신청한 스터디예요.";
         }
+    }
+    private BoardVO lockStudy(int boardIdx) throws Exception {
+        BoardVO condition = new BoardVO();
+        condition.setBoardIdx(boardIdx);
+        BoardVO board = boardMapper.selectBoardForUpdate(condition);
+        if (board == null || !Integer.valueOf(4).equals(board.getBoardType())) {
+            throw new IllegalArgumentException("스터디 모집 글을 찾을 수 없어요.");
+        }
+        return board;
     }
 }

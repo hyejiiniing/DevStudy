@@ -8,6 +8,12 @@
         WHERE boardIdx = #{boardIdx} AND memberIdx = #{memberIdx}
     </select>
 
+    <select id="countApproved" resultType="long">
+        SELECT COUNT(*)
+        FROM study_application
+        WHERE boardIdx = #{boardIdx} AND status = 'APPROVED'
+    </select>
+
     <insert id="apply">
         INSERT INTO study_application (boardIdx, memberIdx)
         SELECT b.boardIdx, m.memberIdx

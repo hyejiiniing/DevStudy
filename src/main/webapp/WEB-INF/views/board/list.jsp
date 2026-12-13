@@ -504,6 +504,7 @@
 										    <c:if test="${board.boardType eq 4}">
                                                 <span class="recruitment-status ${board.studyClosed ? 'is-closed' : ''}">
                                                     ${board.studyClosed ? '모집 마감' : '모집 중'}
+                                                    · ${board.approvedStudyCount}<c:if test="${not empty board.studyCapacity}"> / ${board.studyCapacity}</c:if>명
                                                 </span>
                                             </c:if>
                                             <c:out value="${board.title}"/>

@@ -139,6 +139,7 @@ public class BoardController {
 	@PostMapping("/write")
 	public String write(@RequestParam int boardType, @RequestParam(defaultValue = "") String title,
 			@RequestParam(defaultValue = "") String content, @RequestParam(defaultValue = "") String category,
+			@RequestParam(value = "studyCapacity", required = false) Integer studyCapacity,
 			@RequestParam(value = "files", required = false) List<MultipartFile> files,
 			@RequestParam(value = "writeToken", required = false) String writeToken, HttpSession session, Model model,
 			RedirectAttributes redirectAttributes) throws Exception {
@@ -162,6 +163,7 @@ public class BoardController {
 		vo.setTitle(title);
 		vo.setContent(content);
 		vo.setCategory(category);
+		vo.setStudyCapacity(studyCapacity);
 
 		try {
 			boardService.insertBoard(vo, loginMemberIdx, (String) session.getAttribute("loginRole"), files);
@@ -272,10 +274,14 @@ public class BoardController {
         }
         checkBoardOwner(board, session);
 
-        if (studyApplicationService.setRecruitmentClosed(boardIdx, memberIdx, closed)) {
-            flash.addFlashAttribute("studyApplicationMessage", closed ? "스터디 모집을 마감했어요." : "스터디 모집을 다시 열었어요.");
-        } else {
-            flash.addFlashAttribute("studyApplicationError", "모집 상태를 변경할 수 없어요. 현재 상태를 확인해주세요.");
+        try {
+            if (studyApplicationService.setRecruitmentClosed(boardIdx, memberIdx, closed)) {
+                flash.addFlashAttribute("studyApplicationMessage", closed ? "스터디 모집을 마감했어요." : "스터디 모집을 다시 열었어요.");
+            } else {
+                flash.addFlashAttribute("studyApplicationError", "모집 상태를 변경할 수 없어요. 현재 상태를 확인해주세요.");
+            }
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("studyApplicationError", e.getMessage());
         }
         return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-applicants";
     }
@@ -296,10 +302,14 @@ public class BoardController {
         }
         checkBoardOwner(board, session);
 
-        if (studyApplicationService.decide(boardIdx, memberIdx, applicantIdx, approve)) {
-            flash.addFlashAttribute("studyApplicationMessage", approve ? "참여 신청을 승인했어요." : "참여 신청을 거절했어요.");
-        } else {
-            flash.addFlashAttribute("studyApplicationError", "이미 처리되었거나 처리할 수 없는 신청이에요.");
+        try {
+            if (studyApplicationService.decide(boardIdx, memberIdx, applicantIdx, approve)) {
+                flash.addFlashAttribute("studyApplicationMessage", approve ? "참여 신청을 승인했어요." : "참여 신청을 거절했어요.");
+            } else {
+                flash.addFlashAttribute("studyApplicationError", "이미 처리되었거나 처리할 수 없는 신청이에요.");
+            }
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("studyApplicationError", e.getMessage());
         }
         return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-applicants";
     }
@@ -430,6 +440,7 @@ public class BoardController {
 	@PostMapping("/update")
 	public String update(@RequestParam int boardIdx, @RequestParam(defaultValue = "") String title,
 			@RequestParam(defaultValue = "") String content, @RequestParam(defaultValue = "") String category,
+			@RequestParam(value = "studyCapacity", required = false) Integer studyCapacity,
 			@RequestParam(value = "files", required = false) List<MultipartFile> files,
 			@RequestParam(value = "deleteFileIdxs", required = false) List<Long> deleteFileIdxs,
 			@RequestParam(value = "actionToken", required = false) String actionToken, HttpSession session, Model model,
@@ -447,6 +458,7 @@ public class BoardController {
 		board.setTitle(title);
 		board.setContent(content);
 		board.setCategory(category);
+		board.setStudyCapacity(studyCapacity);
 
 		try {
 			boardService.updateBoard(board, (Long) session.getAttribute("loginMemberIdx"),

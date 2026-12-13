@@ -24,5 +24,7 @@ public interface StudyApplicationMapper {
 
     List<String> listConfirmedNicknames(@Param("boardIdx") int boardIdx, @Param("viewerIdx") long viewerIdx);
 
+    long countApproved(@Param("boardIdx") int boardIdx);
+
     int apply(@Param("boardIdx") int boardIdx, @Param("memberIdx") long memberIdx);
 }

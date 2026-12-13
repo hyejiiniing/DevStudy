@@ -7,6 +7,28 @@ public class BoardVO  {
 	private Integer boardIdx;
     private Integer boardType;
     private boolean studyClosed;
+    private Integer studyCapacity;
+    private long approvedStudyCount;
+
+    public Integer getStudyCapacity() {
+        return studyCapacity;
+    }
+
+    public void setStudyCapacity(Integer studyCapacity) {
+        this.studyCapacity = studyCapacity;
+    }
+
+    public long getApprovedStudyCount() {
+        return approvedStudyCount;
+    }
+
+    public void setApprovedStudyCount(long approvedStudyCount) {
+        this.approvedStudyCount = approvedStudyCount;
+    }
+
+    public boolean isStudyFull() {
+        return studyCapacity != null && approvedStudyCount >= studyCapacity;
+    }
 
     public boolean isStudyClosed() {
         return studyClosed;

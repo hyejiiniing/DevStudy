@@ -190,6 +190,14 @@
                    placeholder="예: 공부 인증, SQLD, Java">
         </div>
 
+        <c:if test="${boardType eq 4}">
+            <div class="field">
+                <label for="studyCapacity">추가 모집 인원 (모집자 제외)</label>
+                <input type="number" id="studyCapacity" name="studyCapacity"
+                       min="1" max="100" required value="${form.studyCapacity}">
+            </div>
+        </c:if>
+
         <div class="field">
             <label for="title">제목</label>
             <input type="text" id="title" name="title"

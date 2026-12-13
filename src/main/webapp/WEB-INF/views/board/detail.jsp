@@ -32,6 +32,9 @@
 
         <div class="meta">
             <c:if test="${board.boardType eq 4}">
+                <span>참여 확정 ${board.approvedStudyCount}<c:if test="${not empty board.studyCapacity}"> / ${board.studyCapacity}</c:if>명</span>
+            </c:if>
+            <c:if test="${board.boardType eq 4}">
                 <span class="recruitment-status ${board.studyClosed ? 'is-closed' : ''}">
                     ${board.studyClosed ? '모집 마감' : '모집 중'}
                 </span>
@@ -155,7 +158,7 @@
                     <input type="hidden" name="boardIdx" value="${board.boardIdx}">
                     <input type="hidden" name="closed" value="${not board.studyClosed}">
                     <input type="hidden" name="actionToken" value="${sessionScope.boardActionToken}">
-                    <button class="button" type="submit">${board.studyClosed ? '모집 다시 열기' : '모집 마감'}</button>
+                    <button class="button" type="submit" ${board.studyFull ? 'disabled' : ''}>${board.studyClosed ? '모집 다시 열기' : '모집 마감'}</button>
                 </form>
             </div>
             <c:if test="${not empty studyApplicationMessage}">
@@ -165,6 +168,9 @@
                 <p class="message" role="alert"><c:out value="${studyApplicationError}"/></p>
             </c:if>
             <c:if test="${empty studyApplicants}"><p>아직 참여 신청이 없어요.</p></c:if>
+            <c:if test="${board.studyFull}">
+                <p>모집 정원이 찼어요. 글 수정 화면에서 정원을 늘릴 수 있어요.</p>
+            </c:if>
             <ul class="study-applicants">
                 <c:forEach var="applicant" items="${studyApplicants}">
                     <li>
@@ -178,7 +184,7 @@
                                 <input type="hidden" name="applicantIdx" value="${applicant.memberIdx}">
                                 <input type="hidden" name="actionToken" value="${sessionScope.boardActionToken}">
                                 <button class="button" type="submit" name="approve" value="false">거절</button>
-                                <button class="button button-dark" type="submit" name="approve" value="true">승인</button>
+                                <button class="button button-dark" type="submit" name="approve" value="true" ${board.studyFull ? 'disabled' : ''}>승인</button>
                             </form>
                         </c:if>
                     </li>
