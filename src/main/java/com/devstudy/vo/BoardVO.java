@@ -6,6 +6,15 @@ public class BoardVO  {
 	
 	private Integer boardIdx;
     private Integer boardType;
+    private boolean studyClosed;
+
+    public boolean isStudyClosed() {
+        return studyClosed;
+    }
+
+    public void setStudyClosed(boolean studyClosed) {
+        this.studyClosed = studyClosed;
+    }
     private String category;
     private Long memberIdx;
     private String title;

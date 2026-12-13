@@ -251,6 +251,29 @@ public class BoardController {
         return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-application";
     }
 
+    @PostMapping("/study/recruitment")
+    public String updateStudyRecruitment(@RequestParam("boardIdx") int boardIdx,
+            @RequestParam("closed") boolean closed, @RequestParam("actionToken") String actionToken,
+            HttpSession session, RedirectAttributes flash) throws Exception {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+        checkBoardActionToken(session, actionToken);
+        BoardVO board = findBoard(boardIdx);
+        if (!Integer.valueOf(4).equals(board.getBoardType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "스터디 모집 글에서만 상태를 변경할 수 있어요.");
+        }
+        checkBoardOwner(board, session);
+
+        if (studyApplicationService.setRecruitmentClosed(boardIdx, memberIdx, closed)) {
+            flash.addFlashAttribute("studyApplicationMessage", closed ? "스터디 모집을 마감했어요." : "스터디 모집을 다시 열었어요.");
+        } else {
+            flash.addFlashAttribute("studyApplicationError", "모집 상태를 변경할 수 없어요. 현재 상태를 확인해주세요.");
+        }
+        return "redirect:/board/detail?boardIdx=" + boardIdx + "#study-applicants";
+    }
+
     @PostMapping("/study/decision")
     public String decideStudyApplication(@RequestParam("boardIdx") int boardIdx,
             @RequestParam("applicantIdx") long applicantIdx, @RequestParam("approve") boolean approve,

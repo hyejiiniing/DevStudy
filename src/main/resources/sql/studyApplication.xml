@@ -15,6 +15,7 @@
         JOIN members m ON m.memberIdx = #{memberIdx} AND m.status = 'ACTIVE'
         WHERE b.boardIdx = #{boardIdx}
           AND b.boardType = 4
+          AND b.studyClosed = 0
           AND b.memberIdx &lt;&gt; m.memberIdx
     </insert>
     <select id="listForOwner" resultType="com.devstudy.vo.StudyApplicantVO">
@@ -36,5 +37,26 @@
           AND a.memberIdx = #{applicantIdx}
           AND b.boardType = 4 AND b.memberIdx = #{ownerIdx}
           AND a.status = 'PENDING'
+    </update>
+    <select id="listByApplicant" resultType="com.devstudy.vo.StudyApplicantVO">
+        SELECT a.boardIdx, b.title AS boardTitle, a.status, a.createdAt
+        FROM study_application a
+        JOIN board b ON b.boardIdx = a.boardIdx
+        WHERE a.memberIdx = #{memberIdx} AND b.boardType = 4
+        ORDER BY a.createdAt DESC, a.boardIdx DESC
+    </select>
+
+    <delete id="cancelPending">
+        DELETE FROM study_application
+        WHERE boardIdx = #{boardIdx}
+          AND memberIdx = #{memberIdx}
+          AND status = 'PENDING'
+    </delete>
+    <update id="setRecruitmentClosed">
+        UPDATE board b
+        JOIN members m ON m.memberIdx = b.memberIdx AND m.status = 'ACTIVE'
+        SET b.studyClosed = #{closed}
+        WHERE b.boardIdx = #{boardIdx} AND b.boardType = 4
+          AND b.memberIdx = #{ownerIdx} AND b.studyClosed &lt;&gt; #{closed}
     </update>
 </mapper>

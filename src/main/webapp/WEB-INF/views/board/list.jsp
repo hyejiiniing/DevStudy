@@ -324,6 +324,17 @@
 	        th, td { padding: 14px 12px; }
 	        .number { display: none; }
 	    }
+
+.recruitment-status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    color: #171717;
+    background: #eee;
+    font-size: 12px;
+    font-weight: 600;
+}
+.recruitment-status.is-closed { color: #fff; background: #444; }
 </style>
 </head>
 
@@ -490,7 +501,12 @@
 						                </c:if>
                                         <a class="post-title"
 										   href="${pageContext.request.contextPath}/board/detail?boardIdx=${board.boardIdx}">
-										    <c:out value="${board.title}"/>
+										    <c:if test="${board.boardType eq 4}">
+                                                <span class="recruitment-status ${board.studyClosed ? 'is-closed' : ''}">
+                                                    ${board.studyClosed ? '모집 마감' : '모집 중'}
+                                                </span>
+                                            </c:if>
+                                            <c:out value="${board.title}"/>
 										</a>
                                     </td>
                                     <td class="views">

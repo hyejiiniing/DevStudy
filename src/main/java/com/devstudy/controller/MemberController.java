@@ -18,6 +18,7 @@ import com.devstudy.form.SignupForm;
 import com.devstudy.service.BoardBookmarkService;
 import com.devstudy.service.BoardCommentService;
 import com.devstudy.service.MemberService;
+import com.devstudy.service.StudyApplicationService;
 import com.devstudy.vo.MemberVO;
 
 @Controller
@@ -29,7 +30,11 @@ public class MemberController {
     private final BoardCommentService commentService;
     private final BoardBookmarkService bookmarkService;
 
-    public MemberController(MemberService memberService, BoardCommentService commentService, BoardBookmarkService bookmarkService) {
+    private final StudyApplicationService studyApplicationService;
+
+    public MemberController(MemberService memberService, BoardCommentService commentService,
+            BoardBookmarkService bookmarkService, StudyApplicationService studyApplicationService) {
+        this.studyApplicationService = studyApplicationService;
         this.memberService = memberService;
         this.commentService = commentService;
         this.bookmarkService = bookmarkService;
@@ -185,7 +190,26 @@ public class MemberController {
         model.addAttribute("bookmarkCount", bookmarks.total());
         model.addAttribute("currentBookmarkPage", bookmarks.page());
         model.addAttribute("totalBookmarkPages", bookmarks.pages());
+        model.addAttribute("myStudyApplications", studyApplicationService.listByApplicant(id));
         return "member/mypage";
+    }
+
+    @PostMapping("/mypage/study/cancel")
+    public String cancelStudyApplication(@RequestParam("boardIdx") int boardIdx,
+            @RequestParam("profileToken") String token, HttpSession session, RedirectAttributes flash) {
+        Long memberIdx = (Long) session.getAttribute("loginMemberIdx");
+        if (memberIdx == null) {
+            return "redirect:/member/signin";
+        }
+
+        if (!token.equals(session.getAttribute("profileToken"))) {
+            flash.addFlashAttribute("studyError", "페이지를 새로 열고 다시 시도해주세요.");
+        } else if (studyApplicationService.cancelPending(boardIdx, memberIdx)) {
+            flash.addFlashAttribute("studyMessage", "스터디 참여 신청을 취소했어요.");
+        } else {
+            flash.addFlashAttribute("studyError", "이미 처리되었거나 취소할 수 없는 신청이에요.");
+        }
+        return "redirect:/member/mypage#my-studies";
     }
 
     @PostMapping("/mypage/nickname")

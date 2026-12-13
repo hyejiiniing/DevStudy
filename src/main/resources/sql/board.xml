@@ -31,6 +31,7 @@
 		resultType="com.devstudy.vo.BoardVO">
 		SELECT boardIdx,
 		boardType,
+		studyClosed,
 		category,
 		memberIdx,
 		title,
@@ -74,6 +75,7 @@
 		resultType="com.devstudy.vo.BoardVO">
 		SELECT boardIdx,
 		boardType,
+		studyClosed,
 		category,
 		memberIdx,
 		title,
@@ -106,6 +108,7 @@
 		resultType="com.devstudy.vo.BoardVO">
 		SELECT boardIdx,
 		boardType,
+		studyClosed,
 		memberIdx
 		FROM board
 		WHERE boardIdx = #{boardIdx}

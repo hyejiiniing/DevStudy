@@ -68,3 +68,20 @@
 .mypage .my-comment span { color: #666; font-size: 12px; }
 .mypage .my-comment:hover strong { text-decoration: underline; }
 .mypage .post-pages span[aria-current="page"] { padding: 8px 12px; border-radius: 9px; }
+
+.mypage .my-studies { padding: 0; margin: 0; list-style: none; }
+.mypage .my-studies li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 0;
+    border-top: 1px solid #eee;
+}
+.mypage .study-info { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.mypage .study-info a { font-size: 14px; font-weight: 600; }
+.mypage .study-info a:hover { text-decoration: underline; }
+.mypage .study-info span, .mypage .study-feedback { color: #666; font-size: 13px; }
+.mypage .my-studies form { margin: 0; }
+.mypage .my-studies button { height: 36px; padding: 0 12px; }

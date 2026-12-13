@@ -4,16 +4,22 @@ import java.util.List;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.devstudy.mapper.BoardMapper;
 import com.devstudy.mapper.StudyApplicationMapper;
+import com.devstudy.vo.BoardVO;
 import com.devstudy.vo.StudyApplicantVO;
 
 @Service
 public class StudyApplicationService {
     private final StudyApplicationMapper mapper;
 
-    public StudyApplicationService(StudyApplicationMapper mapper) {
+    private final BoardMapper boardMapper;
+
+    public StudyApplicationService(StudyApplicationMapper mapper, BoardMapper boardMapper) {
         this.mapper = mapper;
+        this.boardMapper = boardMapper;
     }
 
     public String findStatus(int boardIdx, long memberIdx) {
@@ -28,7 +34,30 @@ public class StudyApplicationService {
         return mapper.decide(boardIdx, ownerIdx, applicantIdx, approve ? "APPROVED" : "REJECTED") == 1;
     }
 
-    public String apply(int boardIdx, long memberIdx) {
+    public List<StudyApplicantVO> listByApplicant(long memberIdx) {
+        return mapper.listByApplicant(memberIdx);
+    }
+
+    public boolean cancelPending(int boardIdx, long memberIdx) {
+        return mapper.cancelPending(boardIdx, memberIdx) == 1;
+    }
+
+    public boolean setRecruitmentClosed(int boardIdx, long ownerIdx, boolean closed) {
+        return mapper.setRecruitmentClosed(boardIdx, ownerIdx, closed) == 1;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public String apply(int boardIdx, long memberIdx) throws Exception {
+        BoardVO condition = new BoardVO();
+        condition.setBoardIdx(boardIdx);
+        BoardVO board = boardMapper.selectBoardForUpdate(condition);
+        if (board == null || !Integer.valueOf(4).equals(board.getBoardType())) {
+            throw new IllegalArgumentException("스터디 모집 글을 찾을 수 없어요.");
+        }
+        if (board.isStudyClosed()) {
+            throw new IllegalArgumentException("모집이 마감된 스터디예요.");
+        }
+
         try {
             if (mapper.apply(boardIdx, memberIdx) == 1) {
                 return "스터디 참여 신청을 보냈어요.";

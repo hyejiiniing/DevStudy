@@ -15,5 +15,12 @@ public interface StudyApplicationMapper {
     int decide(@Param("boardIdx") int boardIdx, @Param("ownerIdx") long ownerIdx,
             @Param("applicantIdx") long applicantIdx, @Param("status") String status);
 
+    List<StudyApplicantVO> listByApplicant(@Param("memberIdx") long memberIdx);
+
+    int cancelPending(@Param("boardIdx") int boardIdx, @Param("memberIdx") long memberIdx);
+
+    int setRecruitmentClosed(@Param("boardIdx") int boardIdx, @Param("ownerIdx") long ownerIdx,
+            @Param("closed") boolean closed);
+
     int apply(@Param("boardIdx") int boardIdx, @Param("memberIdx") long memberIdx);
 }

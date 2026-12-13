@@ -10,7 +10,7 @@
     <link rel="stylesheet"
       href="${pageContext.request.contextPath}/resources/css/header.css">
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/resources/css/board.css?v=4">
+          href="${pageContext.request.contextPath}/resources/css/board.css?v=5">
 
 </head>
 <body>
@@ -31,6 +31,11 @@
         <h1><c:out value="${board.title}"/></h1>
 
         <div class="meta">
+            <c:if test="${board.boardType eq 4}">
+                <span class="recruitment-status ${board.studyClosed ? 'is-closed' : ''}">
+                    ${board.studyClosed ? '모집 마감' : '모집 중'}
+                </span>
+            </c:if>
             <span>글 번호 <c:out value="${board.boardIdx}"/></span>
             <c:if test="${not empty board.category}">
                 <span><c:out value="${board.category}"/></span>
@@ -123,12 +128,13 @@
                 <p role="alert"><c:out value="${studyApplicationError}"/></p>
             </c:if>
             <c:choose>
-                <c:when test="${empty sessionScope.loginMemberIdx}">
-                    <a class="button" href="<c:url value='/member/signin'/>">로그인하고 신청</a>
-                </c:when>
                 <c:when test="${studyApplicationStatus eq 'PENDING'}"><p>승인 대기 중</p></c:when>
                 <c:when test="${studyApplicationStatus eq 'APPROVED'}"><p>참여 승인</p></c:when>
                 <c:when test="${studyApplicationStatus eq 'REJECTED'}"><p>참여 거절</p></c:when>
+                <c:when test="${board.studyClosed}"><p>참여 신청이 마감됐어요.</p></c:when>
+                <c:when test="${empty sessionScope.loginMemberIdx}">
+                    <a class="button" href="<c:url value='/member/signin'/>">로그인하고 신청</a>
+                </c:when>
                 <c:otherwise>
                     <form method="post" action="<c:url value='/board/study/apply'/>">
                         <input type="hidden" name="boardIdx" value="${board.boardIdx}">
@@ -143,7 +149,15 @@
     <c:if test="${board.boardType eq 4 and not empty sessionScope.loginMemberIdx
                   and sessionScope.loginMemberIdx eq board.memberIdx}">
         <section id="study-applicants" class="card study-application">
-            <h2>참여 신청 관리</h2>
+            <div class="study-management-header">
+                <h2>참여 신청 관리</h2>
+                <form method="post" action="<c:url value='/board/study/recruitment'/>">
+                    <input type="hidden" name="boardIdx" value="${board.boardIdx}">
+                    <input type="hidden" name="closed" value="${not board.studyClosed}">
+                    <input type="hidden" name="actionToken" value="${sessionScope.boardActionToken}">
+                    <button class="button" type="submit">${board.studyClosed ? '모집 다시 열기' : '모집 마감'}</button>
+                </form>
+            </div>
             <c:if test="${not empty studyApplicationMessage}">
                 <p class="message" role="status"><c:out value="${studyApplicationMessage}"/></p>
             </c:if>

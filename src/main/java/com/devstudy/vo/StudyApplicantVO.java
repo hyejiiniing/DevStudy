@@ -3,11 +3,15 @@ package com.devstudy.vo;
 import java.time.LocalDateTime;
 
 public class StudyApplicantVO {
+    private int boardIdx;
+    private String boardTitle;
     private long memberIdx;
     private String nickname;
     private String status;
     private LocalDateTime createdAt;
 
+    public int getBoardIdx() { return boardIdx; }
+    public String getBoardTitle() { return boardTitle; }
     public long getMemberIdx() { return memberIdx; }
     public String getNickname() { return nickname; }
     public LocalDateTime getCreatedAt() { return createdAt; }

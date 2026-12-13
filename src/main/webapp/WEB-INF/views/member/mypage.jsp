@@ -21,6 +21,7 @@
             <a href="#posts">작성한 게시글</a>
             <a href="#my-comments">작성한 댓글</a>
             <a href="#bookmarks">저장한 게시글</a>
+            <a href="#my-studies">신청한 스터디</a>
         </nav>
     </aside>
     <div>
@@ -129,6 +130,40 @@
                     </c:if>
                 </nav>
             </c:if>
+        </section>
+        <section id="my-studies">
+            <h2>신청한 스터디</h2>
+            <c:if test="${not empty studyMessage}">
+                <p class="study-feedback" role="status"><c:out value="${studyMessage}"/></p>
+            </c:if>
+            <c:if test="${not empty studyError}">
+                <p class="study-feedback" role="alert"><c:out value="${studyError}"/></p>
+            </c:if>
+            <c:if test="${empty myStudyApplications}">
+                <p class="posts-empty">아직 신청한 스터디가 없어요.</p>
+            </c:if>
+            <ul class="my-studies">
+                <c:forEach var="application" items="${myStudyApplications}">
+                    <c:url var="studyUrl" value="/board/detail">
+                        <c:param name="boardIdx" value="${application.boardIdx}"/>
+                    </c:url>
+                    <li>
+                        <div class="study-info">
+                            <a href="<c:out value='${studyUrl}'/>#study-application">
+                                <c:out value="${application.boardTitle}"/>
+                            </a>
+                            <span>${application.createdAt.toLocalDate()} · ${application.statusLabel}</span>
+                        </div>
+                        <c:if test="${application.pending}">
+                            <form method="post" action="<c:url value='/member/mypage/study/cancel'/>">
+                                <input type="hidden" name="boardIdx" value="${application.boardIdx}">
+                                <input type="hidden" name="profileToken" value="${sessionScope.profileToken}">
+                                <button type="submit">신청 취소</button>
+                            </form>
+                        </c:if>
+                    </li>
+                </c:forEach>
+            </ul>
         </section>
     </div>
 </main>
